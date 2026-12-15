@@ -57,6 +57,9 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
+          # Shared hosts can be slow to answer FTPS from cloud runners; the default is 30 s.
+          timeout: 120000
+          log-level: verbose
           local-dir: ./web/dist/
           # "./" when the FTP account opens straight into public_html (recommended, see README).
           # Use "public_html/" if you log in with the main cPanel account instead.
