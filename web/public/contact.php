@@ -3,7 +3,7 @@
 // Lives in web/public/ so the Astro build copies it to the site root as /contact.php.
 
 // ---- Settings: edit these two lines ----
-const MAIL_TO   = 'CHANGE_ME@example.com';   // where enquiries arrive
+const MAIL_TO   = 'clicks4grow@gmail.com';   // where enquiries arrive
 const MAIL_FROM = 'noreply@clicks4grow.com';  // must be an address on this domain (SPF/DKIM)
 // ----------------------------------------
 
