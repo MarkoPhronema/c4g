@@ -145,7 +145,7 @@ const legalLinks: {label: string; href: string}[] = []
             <summary class="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-orange text-ink [&::-webkit-details-marker]:hidden" aria-label="Open menu">
               <Icon name="menu" class="h-5 w-5" />
             </summary>
-            <div class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.75rem)] overflow-y-auto bg-surface p-3 text-fg shadow-[0_30px_50px_-20px_rgb(16_24_40/0.45)] sm:inset-x-auto sm:right-8 sm:w-[26rem] sm:rounded-b-[1.25rem]">
+            <div data-menu-panel class="absolute inset-x-5 top-full mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[1.25rem] bg-surface p-3 text-fg shadow-[0_30px_50px_-20px_rgb(16_24_40/0.45)] sm:inset-x-auto sm:right-8 sm:w-[26rem]">
               <ul class="flex flex-col">
                 {
                   items.map((item) => (
@@ -255,10 +255,27 @@ const legalLinks: {label: string; href: string}[] = []
       import '../scripts/motion'
       import '../scripts/calendly'
 
-      // Mobile menu: close after choosing a link, tapping outside, or pressing Escape.
+      // Mobile menu: animated open/close; closes on link tap, outside tap or Escape.
       const menu = document.querySelector<HTMLDetailsElement>('[data-nav] details')
-      if (menu) {
-        const close = () => menu.removeAttribute('open')
+      const panel = menu?.querySelector<HTMLElement>('[data-menu-panel]')
+      if (menu && panel) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+        const finish = () => {
+          menu.removeAttribute('open')
+          delete menu.dataset.closing
+        }
+        const close = () => {
+          if (!menu.open || menu.dataset.closing) return
+          if (reduced.matches) return finish()
+          menu.dataset.closing = 'true'
+          panel.addEventListener('animationend', finish, {once: true})
+        }
+        menu.querySelector('summary')?.addEventListener('click', (event) => {
+          if (menu.open) {
+            event.preventDefault()
+            close()
+          }
+        })
         menu.addEventListener('click', (event) => {
           if ((event.target as Element).closest('a')) close()
         })

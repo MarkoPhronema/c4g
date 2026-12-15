@@ -472,3 +472,26 @@
   .shine::after { animation: shine 5s ease-in-out 2s infinite; }
   .pulse-ring { animation: ring-pulse 2.6s ease-out infinite; }
 }
+
+/* Mobile menu open/close animation (see Layout.astro) */
+[data-menu-panel] {
+  transform-origin: top right;
+}
+details[open] > [data-menu-panel] {
+  animation: menu-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+details[data-closing] > [data-menu-panel] {
+  animation: menu-out 0.18s ease-in both;
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-0.5rem) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes menu-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-0.5rem) scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  details[open] > [data-menu-panel],
+  details[data-closing] > [data-menu-panel] { animation: none; }
+}
