@@ -227,7 +227,7 @@ const legalLinks: {label: string; href: string}[] = []
           </nav>
         </div>
         <div class="border-t border-white/10">
-          <div class="wrap flex flex-col gap-4 py-7 text-sm md:flex-row md:items-center md:justify-between">
+          <div class="wrap flex flex-col items-center justify-center gap-4 py-7 text-center text-sm md:flex-row md:gap-8">
             <p>© {new Date().getFullYear()} Clicks4Grow. All rights reserved.</p>
             {legalLinks.length > 0 && (
               <ul class="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -242,10 +242,6 @@ const legalLinks: {label: string; href: string}[] = []
                 }
               </ul>
             )}
-            <p>
-              Created by{' '}
-              <a href="https://www.yo1engineering.com/" target="_blank" rel="noopener" class="font-semibold text-white transition-colors hover:text-orange">Yo1Engineering</a>
-            </p>
           </div>
         </div>
       </div>
