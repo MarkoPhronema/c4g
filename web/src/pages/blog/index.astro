@@ -1,0 +1,41 @@
+---
+import {sanityClient} from 'sanity:client'
+import Layout from '../../layouts/Layout.astro'
+import PageHeader from '../../components/sections/PageHeader.astro'
+import {PAGE_QUERY, POSTS_QUERY} from '../../sanity/queries'
+
+const [page, posts] = await Promise.all([
+  sanityClient.fetch(PAGE_QUERY, {path: 'blog'}),
+  sanityClient.fetch(POSTS_QUERY),
+])
+---
+
+<Layout title={page?.seo?.metaTitle || 'Blog | Clicks4Grow'} description={page?.seo?.metaDescription}>
+  <PageHeader heading={page?.heading || 'Blog'} />
+  <section class="pb-24 md:pb-32">
+    <div class="wrap">
+      {
+        posts.length === 0 ? (
+          <p class="text-muted">No articles yet.</p>
+        ) : (
+          <ul class="divide-y divide-line border-y border-line">
+            {posts.map((post) => (
+              <li>
+                <a href={`/blog/${post.slug}/`} class="group flex items-center justify-between gap-6 py-7">
+                  <span class="text-[clamp(1.25rem,2vw,1.6rem)] font-medium tracking-[-0.02em] transition-colors group-hover:text-orange">
+                    {post.title}
+                  </span>
+                  <span class="text-muted transition-transform group-hover:translate-x-1" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+</Layout>

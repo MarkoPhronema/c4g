@@ -1,0 +1,138 @@
+---
+import Icon from '../Icon.astro'
+const {eyebrow, heading, intro, decisions, link, figureTitle} = Astro.props
+const items: any[] = (decisions ?? []).filter((c: any) => c?.title)
+// 15 x 8 URLs. Every URL ends up in one of three buckets: indexed (real demand), noindexed, or never linked.
+const COLS = 15
+const index = [4, 19, 33, 48, 66, 80, 97, 112]
+const dots = Array.from({length: 120}, (_, i) => ({
+  i,
+  x: 36 + (i % COLS) * 38,
+  y: 96 + Math.floor(i / COLS) * 30,
+  fate: index.includes(i) ? 'index' : (i * 7) % 5 < 2 ? 'never' : 'noindex',
+}))
+const counts = {index: dots.filter((d) => d.fate === 'index').length, noindex: dots.filter((d) => d.fate === 'noindex').length, never: dots.filter((d) => d.fate === 'never').length}
+const chips = [{x: 36, t: 'Color'}, {x: 196, t: 'Size'}, {x: 356, t: 'Price'}]
+---
+
+<section class="section bg-soft-warm">
+  <div class="wrap grid items-start gap-12 lg:grid-cols-[minmax(0,5.5fr)_minmax(0,6.5fr)] lg:gap-16">
+    <div data-fade>
+      {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+      {heading && <h3 class="h2" data-fill>{heading}</h3>}
+      {intro && <p class="mt-6 max-w-[56ch] whitespace-pre-line md:text-[1.0625rem]">{intro}</p>}
+      {
+        items.length > 0 && (
+          <ol class="mt-9 space-y-3">
+            {items.map((c, i) => (
+              <li class="fx-decision flex gap-4 rounded-[20px] border border-line-strong bg-white p-5">
+                <span class={`grid h-9 w-9 flex-none place-items-center rounded-full text-sm font-semibold ${i === 0 ? 'bg-orange text-ink' : i === 1 ? 'bg-ink text-white' : 'border-2 border-dashed border-ink/40 text-fg'}`}>{i + 1}</span>
+                <div>
+                  <h4 class="font-semibold leading-snug text-fg">{c.title}</h4>
+                  {c.text && <p class="mt-1.5 text-[0.9375rem]">{c.text}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+      {
+        link?.href && link?.label && (
+          <p class="mt-8">
+            <a href={link.href} data-cta={link.label} class="inline-flex items-center gap-2 font-semibold text-fg underline decoration-orange decoration-2 underline-offset-[0.3em] transition-colors hover:text-orange">
+              {link.label}
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          </p>
+        )
+      }
+    </div>
+
+    <figure class="panel on-ink relative isolate overflow-hidden bg-ink p-6 md:p-9 lg:sticky lg:top-28" data-facets data-fade>
+      <div class="grid-deco pointer-events-none absolute right-0 top-0 -z-10 h-48 w-64" aria-hidden="true"></div>
+      <figcaption class="flex flex-wrap items-start justify-between gap-4">
+        <p class="text-sm font-semibold uppercase tracking-[0.08em] text-white/70">{figureTitle || 'One collection, three filters'}</p>
+        <p class="text-right">
+          <span class="block text-[2.75rem] font-semibold leading-none tracking-[-0.03em] text-white"><span data-fx-count data-final="1,200">1,200</span></span>
+          <span class="mt-1 block text-sm text-white/60">crawlable URLs left</span>
+        </p>
+      </figcaption>
+
+      <svg viewBox="0 0 600 320" class="mt-6 block h-auto w-full overflow-visible" fill="none" role="img" aria-label="Three filters turn one collection into thousands of URLs. Only a handful are worth indexing.">
+        {
+          chips.map((c) => (
+            <g class="fx-chip">
+              <rect x={c.x} y="10" width="140" height="34" rx="17" fill="rgb(255 255 255 / 0.05)" stroke="rgb(255 255 255 / 0.28)" stroke-width="1.5"></rect>
+              <text x={c.x + 70} y="32" text-anchor="middle" font-size="13" font-weight="600" fill="rgb(255 255 255 / 0.85)" font-family="inherit">{c.t}</text>
+            </g>
+          ))
+        }
+        {
+          dots.map((d) => (
+            <circle
+              class="fx-dot"
+              data-fate={d.fate}
+              cx={d.x}
+              cy={d.y}
+              r={d.fate === 'index' ? 8 : 6}
+              fill={d.fate === 'index' ? '#F87D0D' : '#ffffff'}
+              fill-opacity={d.fate === 'index' ? 1 : d.fate === 'noindex' ? 0.45 : 0.12}
+              style="transform-box: fill-box; transform-origin: center"
+            ></circle>
+          ))
+        }
+      </svg>
+
+      <ul class="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-sm text-white/75">
+        <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-orange"></span>Index ({counts.index})</li>
+        <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-white/45"></span>Noindex ({counts.noindex})</li>
+        <li class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-white/12 ring-1 ring-white/30"></span>Never linked ({counts.never})</li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-facets]').forEach((host) => {
+    if (prefersReducedMotion()) return
+    onView(host, async () => {
+      const {animate, createTimeline, stagger, utils} = await import('animejs')
+      const dots = Array.from(host.querySelectorAll<SVGCircleElement>('.fx-dot'))
+      const chips = Array.from(host.querySelectorAll<SVGGElement>('.fx-chip'))
+      const counter = host.querySelector<HTMLElement>('[data-fx-count]')!
+      const decisions = Array.from(document.querySelectorAll<HTMLElement>('.fx-decision'))
+      const fmt = (n: number) => Math.round(n).toLocaleString('en-US')
+      const final = {index: 1, noindex: 0.45, never: 0.12}
+      const state = {n: 1}
+
+      const tl = createTimeline({defaults: {ease: 'inOutQuad'}})
+      utils.set(dots, {opacity: 0, scale: 0, fill: '#ffffff'})
+      counter.textContent = '1'
+
+      // Each filter multiplies the URLs: 12, then 48, then all 120 (the counter jumps to 14,400).
+      const waves = [12, 48, 120]
+      const totals = [12, 1200, 14400]
+      waves.forEach((upto, w) => {
+        const from = w ? waves[w - 1] : 0
+        const at = 300 + w * 1100
+        tl.add(chips[w], {opacity: [0.5, 1], duration: 400}, at)
+        tl.add(dots.slice(from, upto), {opacity: [0, 0.9], scale: [0, 1], duration: 450, ease: 'outBack', delay: stagger(18)}, at + 150)
+        tl.add(state, {n: [w ? totals[w - 1] : 1, totals[w]], duration: 900, ease: 'outQuad', onUpdate: () => (counter.textContent = fmt(state.n))}, at + 150)
+      })
+      // Then the decisions: a few URLs earn the index, most are noindexed, the rest are never linked.
+      const sortAt = 300 + 3 * 1100 + 700
+      dots.forEach((d) => {
+        const fate = d.dataset.fate as 'index' | 'noindex' | 'never'
+        if (fate === 'index') tl.add(d, {fill: '#F87D0D', opacity: 1, scale: [1, 1.35], duration: 600, ease: 'outBack'}, sortAt)
+        else if (fate === 'noindex') tl.add(d, {opacity: final.noindex, scale: 1, duration: 600}, sortAt + 200)
+        else tl.add(d, {opacity: final.never, scale: 0.6, duration: 600}, sortAt + 400)
+      })
+      tl.add(state, {n: [14400, 1200], duration: 1200, ease: 'inOutQuad', onUpdate: () => (counter.textContent = fmt(state.n))}, sortAt)
+      decisions.forEach((el, i) => {
+        tl.add(el, {borderColor: ['rgba(16,24,40,0.18)', 'rgba(248,125,13,1)', 'rgba(16,24,40,0.18)'], duration: 1300, ease: 'inOutQuad'}, sortAt + i * 450)
+      })
+    })
+  })
+</script>

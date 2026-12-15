@@ -1,0 +1,116 @@
+---
+import Button from './Button.astro'
+import Icon from '../Icon.astro'
+const {eyebrow, heading, text, primaryCta, secondaryCta, note, stats} = Astro.props
+const trust: {value?: string; label?: string}[] = (stats ?? []).filter((s: any) => s?.value && s?.label)
+// 36 URLs in a grid above the funnel. Fate decides where each one stops; a few reach the index.
+const fates = ['block', 'pass', 'dup', 'js', 'pass', 'block', 'dup', 'pass', 'js', 'dup', 'block', 'js', 'pass', 'dup', 'js', 'block', 'pass', 'dup', 'js', 'block', 'dup', 'pass', 'js', 'block', 'dup', 'js', 'pass', 'block', 'dup', 'js', 'block', 'pass', 'js', 'dup', 'pass', 'block']
+const passCount = fates.filter((f) => f === 'pass').length
+const dots = fates.map((fate, i) => ({fate, x: 110 + (i % 9) * 37.5, y: 36 + Math.floor(i / 9) * 22}))
+---
+
+<section data-hero>
+  <div class="on-ink relative isolate overflow-hidden bg-ink pb-16 pt-16 md:pb-24 md:pt-24">
+    <div class="grid-deco pointer-events-none absolute left-0 top-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="grid-deco grid-deco-br pointer-events-none absolute bottom-0 right-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10">
+      <div class="relative z-10">
+        {eyebrow && <p class="eyebrow mb-5 text-white" data-hero-fade>{eyebrow}</p>}
+        <h1 class="display max-w-[22ch] text-[clamp(2.1rem,3.7vw,3.4rem)] text-white" data-hero-fade>{heading}</h1>
+        {text && <p class="mt-6 max-w-[60ch] whitespace-pre-line text-white/75 md:text-[1.0625rem]" data-hero-fade>{text}</p>}
+        {
+          (primaryCta?.href || secondaryCta?.href) && (
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-hero-fade>
+              <Button link={primaryCta} variant="primary" />
+              <Button link={secondaryCta} variant="secondary" />
+            </div>
+          )
+        }
+        {note && <p class="mt-5 text-sm text-white/60" data-hero-fade>{note}</p>}
+        {
+          trust.length > 0 && (
+            <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-white/10 pt-7" data-hero-fade>
+              {trust.map((s) => (
+                <div>
+                  <dt class="text-sm text-white/60">{s.label}</dt>
+                  <dd class="mt-1 text-[1.75rem] font-semibold leading-none text-white">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </div>
+
+      <!-- Crawl funnel: every URL drops in, most are stopped at a gate, a few reach the index. Visible without JS. -->
+      <div class="cf relative mx-auto w-full max-w-[32rem] lg:max-w-none" data-crawl-hero aria-hidden="true">
+        <div class="pointer-events-none absolute inset-[10%] -z-10 rounded-full bg-orange/20 blur-[80px]"></div>
+        <svg viewBox="0 0 520 480" class="block h-auto w-full overflow-visible" fill="none">
+          <path d="M70 130 L450 130 L300 372 L220 372 Z" fill="rgb(255 255 255 / 0.04)" stroke="rgb(255 255 255 / 0.28)" stroke-width="1.5" stroke-linejoin="round"></path>
+          {[{y: 176, t: 'Blocked by robots'}, {y: 226, t: 'Duplicate URL'}, {y: 276, t: 'Needs JavaScript'}].map((g) => (
+            <g>
+              <line x1="86" x2="434" y1={g.y} y2={g.y} stroke="rgb(255 255 255 / 0.14)" stroke-dasharray="3 6"></line>
+            </g>
+          ))}
+          <rect x="190" y="390" width="140" height="88" rx="14" fill="rgb(248 125 13 / 0.12)" stroke="#F87D0D" stroke-width="1.5"></rect>
+          {dots.map((d) => <circle class="cf-dot" data-fate={d.fate} cx={d.x} cy={d.y} r="5.5" fill="#ffffff" fill-opacity="0.9"></circle>)}
+        </svg>
+
+        {/* Labels are HTML so they stay crisp; they sit beside each gate. */}
+        <span class="cf-gate absolute left-0 top-[36.5%] rounded-full border border-white/15 bg-ink-2/95 px-3 py-1 text-[0.75rem] font-semibold text-white/85">Blocked by robots</span>
+        <span class="cf-gate absolute right-0 top-[47%] rounded-full border border-white/15 bg-ink-2/95 px-3 py-1 text-[0.75rem] font-semibold text-white/85">Duplicate URL</span>
+        <span class="cf-gate absolute left-0 top-[57.5%] rounded-full border border-white/15 bg-ink-2/95 px-3 py-1 text-[0.75rem] font-semibold text-white/85">Needs JavaScript</span>
+        <p class="absolute bottom-[2.4%] left-1/2 w-[27%] -translate-x-1/2 text-center text-white">
+          <span class="block text-[1.5rem] font-semibold leading-none"><span data-cf-count>{passCount}</span><span class="text-white/50"> / {dots.length}</span></span>
+          <span class="mt-1 block text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-orange">Indexed</span>
+        </p>
+        <p class="absolute left-0 top-0 text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-white/60">Your URLs</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-crawl-hero]').forEach((host) => {
+    if (prefersReducedMotion()) return
+    onView(
+      host,
+      async () => {
+        const {animate, createTimeline, stagger, utils} = await import('animejs')
+        const dots = Array.from(host.querySelectorAll<SVGCircleElement>('.cf-dot'))
+        const gates = Array.from(host.querySelectorAll<HTMLElement>('.cf-gate'))
+        const counter = host.querySelector<HTMLElement>('[data-cf-count]')
+        const passN = dots.filter((d) => d.dataset.fate === 'pass').length
+        // Gate heights in SVG units (the funnel runs from y=130 to y=372).
+        const stopY: Record<string, number> = {block: 176, dup: 226, js: 276}
+        const state = {n: 0}
+        const tl = createTimeline({loop: true, loopDelay: 2600, defaults: {ease: 'inOutQuad'}})
+        tl.set(dots, {translateX: 0, translateY: 0, opacity: 1, scale: 1, fill: '#ffffff'}, 0)
+        tl.set(gates, {opacity: 0.55}, 0)
+        tl.call(() => {
+          if (counter) counter.textContent = '0'
+        }, 0)
+        dots.forEach((dot, i) => {
+          const fate = dot.dataset.fate as string
+          const cy = Number(dot.getAttribute('cy'))
+          const cx = Number(dot.getAttribute('cx'))
+          const at = (i % 9) * 55 + Math.floor(i / 9) * 150
+          if (fate === 'pass') {
+            // Squeezes through every gate and lands in the index box.
+            tl.add(dot, {translateY: [0, 408 - cy + utils.random(-4, 4)], translateX: [0, 260 - cx + utils.random(-40, 40)], duration: 2300, fill: '#F87D0D'}, at)
+          } else {
+            const stop = stopY[fate]
+            const side = fate === 'block' ? -1 : fate === 'dup' ? 1 : (i % 2 ? 1 : -1)
+            tl.add(dot, {translateY: [0, stop - cy], duration: 900 + (stop - 176) * 6}, at)
+            tl.add(dot, {translateX: side * utils.random(26, 60), scale: 0.3, opacity: 0, duration: 520, ease: 'outQuad'}, at + 900 + (stop - 176) * 6)
+          }
+        })
+        tl.add(gates, {opacity: [0.55, 1, 0.55], duration: 900, delay: stagger(700)}, 500)
+        tl.add(state, {n: [0, passN], duration: 2800, ease: 'outQuad', onUpdate: () => counter && (counter.textContent = String(Math.round(state.n)))}, 900)
+        tl.add(dots, {opacity: 0, duration: 450}, 5200)
+      },
+      '0px',
+    )
+  })
+</script>

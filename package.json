@@ -1,0 +1,11 @@
+{
+  "name": "click4grow",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix studio && npm install --prefix web",
+    "dev:studio": "npm run dev --prefix studio",
+    "dev:web": "npm run dev --prefix web",
+    "build:web": "npm run build --prefix web",
+    "typegen": "npm run typegen --prefix studio"
+  }
+}

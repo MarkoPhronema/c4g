@@ -1,0 +1,68 @@
+---
+import Button from './Button.astro'
+import Icon from '../Icon.astro'
+const {eyebrow, heading, text, items, primaryCta} = Astro.props
+const details: any[] = (items ?? []).filter((i: any) => i?.label && i?.value)
+---
+
+<section data-hero>
+  <div class="on-ink relative isolate overflow-hidden bg-ink pb-16 pt-16 md:pb-24 md:pt-24">
+    <div class="grid-deco pointer-events-none absolute left-0 top-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-6">
+      <div class="relative z-10">
+        {eyebrow && <p class="eyebrow mb-5 text-white" data-hero-fade>{eyebrow}</p>}
+        <h1 class="display max-w-[16ch] text-white" data-hero-fade>{heading}</h1>
+        {text && <p class="mt-6 max-w-[52ch] whitespace-pre-line text-white/75 md:text-[1.0625rem]" data-hero-fade>{text}</p>}
+        {primaryCta?.href && (
+          <div class="mt-9" data-hero-fade>
+            <Button link={primaryCta} variant="primary" />
+          </div>
+        )}
+        {details.length > 0 && (
+          <ul class="mt-12 grid gap-5 border-t border-white/10 pt-8 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3" data-hero-fade>
+            {details.map((item) => (
+              <li class="flex items-start gap-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.08] text-orange">
+                  <Icon name={item.icon} class="h-5 w-5" />
+                </span>
+                <div>
+                  <p class="text-sm text-white/60">{item.label}</p>
+                  {item.href ? (
+                    <a href={item.href} class="font-semibold text-white transition-colors hover:text-orange">{item.value}</a>
+                  ) : (
+                    <p class="font-semibold leading-snug text-white">{item.value}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <!-- Globe: the CSS glow shows until WebGL is ready, and stays for browsers without it. -->
+      <div
+        class="globe-host relative mx-auto aspect-square w-full max-w-[34rem] lg:max-w-none"
+        style="background: radial-gradient(48% 48% at 50% 50%, rgb(248 125 13 / 0.28), transparent 70%)"
+        data-globe
+        aria-hidden="true"
+      >
+        <canvas class="globe-canvas absolute inset-0 h-full w-full" data-globe-canvas></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .globe-canvas {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .globe-host[data-globe-ready] .globe-canvas {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import {initContactGlobes} from '../../scripts/contact-globe'
+  initContactGlobes()
+</script>

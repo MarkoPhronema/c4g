@@ -1,0 +1,38 @@
+---
+const {eyebrow, heading, intro, rows} = Astro.props
+const items: any[] = (rows ?? []).filter((r: any) => r?.title)
+---
+
+{
+  items.length > 0 && (
+    <section class="section">
+      <div class="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div class="lg:sticky lg:top-28 lg:self-start" data-fade>
+          {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+          {heading && <h2 class="h2" data-fill>{heading}</h2>}
+          {intro && <p class="mt-6 max-w-[56ch] md:text-[1.0625rem]">{intro}</p>}
+        </div>
+
+        {/* Editorial rows: a big outlined numeral, a rule above each, no boxes. */}
+        <ol class="border-b border-line-strong">
+          {items.map((row, i) => (
+            <li class="grid gap-4 border-t border-line-strong py-9 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-8 md:py-11" data-fade>
+              <span class="text-[3.25rem] font-semibold leading-none tracking-[-0.03em] text-transparent [-webkit-text-stroke:1.5px_rgb(248_125_13/0.85)]" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 class="h3 text-[1.375rem] md:text-[1.5rem]">{row.title}</h3>
+                {row.text && <p class="mt-4 md:text-[1.0625rem]">{row.text}</p>}
+                {row.link?.href && row.link?.label && (
+                  <a href={row.link.href} data-cta={row.link.label} class="mt-5 inline-flex items-center gap-2 font-semibold text-fg underline decoration-orange decoration-2 underline-offset-[0.3em] transition-colors hover:text-orange">
+                    {row.link.label}
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,15 @@
+---
+// Header for pages whose first section is not a Hero.
+const {heading} = Astro.props
+---
+
+<section data-hero class="relative isolate overflow-hidden pb-16 pt-16 md:pb-24 md:pt-24">
+  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <div data-hero-glow class="absolute right-[-10%] top-[-30%] h-[40rem] w-[40rem]">
+      <div class="drift h-full w-full rounded-full bg-[radial-gradient(closest-side,rgb(79_110_247/0.4),rgb(139_92_246/0.2)_50%,transparent)] blur-2xl"></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <h1 class="display max-w-[18ch]" data-split="load">{heading}</h1>
+  </div>
+</section>

@@ -1,0 +1,85 @@
+---
+import Icon from '../Icon.astro'
+const {eyebrow, heading, intro, layers} = Astro.props
+const items: any[] = (layers ?? []).filter((l: any) => l?.title)
+const cols = items.length === 3 ? 'lg:grid-cols-3' : items.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-4'
+---
+
+{
+  items.length > 0 && (
+    <section class="py-10">
+      <div class="panel on-ink relative isolate overflow-hidden bg-ink px-6 py-14 md:px-12 md:py-20">
+        <div class="grid-deco pointer-events-none absolute left-0 top-0 -z-10 h-56 w-72" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-40 -right-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-orange/10 blur-[90px]" aria-hidden="true"></div>
+
+        <div class="mx-auto max-w-[82.5rem]">
+          <div class="grid gap-6 lg:grid-cols-2 lg:gap-20" data-fade>
+            <div>
+              {eyebrow && <p class="eyebrow mb-4 text-white">{eyebrow}</p>}
+              {heading && <h2 class="h2 text-white" data-fill>{heading}</h2>}
+            </div>
+            {intro && <p class="max-w-[58ch] text-white/75 lg:pt-8">{intro}</p>}
+          </div>
+
+          {/* One rail runs through every layer: a model cannot cite what it never retrieved, so the order matters. */}
+          <ol class={`relative mt-14 grid gap-10 md:mt-20 lg:gap-8 ${cols}`}>
+            {items.map((layer, i) => (
+              <li class="relative border-l border-white/15 pl-7 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-9">
+                <span class="absolute -left-[0.4375rem] top-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-orange lg:-top-[0.4375rem] lg:left-0" aria-hidden="true">
+                  <span class="layer-dot absolute inset-0 rounded-full bg-orange"></span>
+                </span>
+                <span class="block text-[3.25rem] font-semibold leading-none tracking-[-0.03em] text-transparent [-webkit-text-stroke:1.5px_rgb(248_125_13/0.8)]" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {layer.tag && <p class="mt-6 text-sm font-semibold uppercase tracking-[0.08em] text-orange">{layer.tag}</p>}
+                <h3 class="h3 mt-2 text-[1.375rem] text-white">{layer.title}</h3>
+                {layer.text && <p class="mt-4 text-white/75">{layer.text}</p>}
+                {layer.link?.href && layer.link?.label && (
+                  <a href={layer.link.href} data-cta={layer.link.label} class="mt-5 inline-flex items-center gap-2 font-semibold text-white underline decoration-orange decoration-2 underline-offset-[0.3em] transition-colors hover:text-orange">
+                    {layer.link.label}
+                    <Icon name="arrow-right" class="h-4 w-4" />
+                  </a>
+                )}
+              </li>
+            ))}
+            {/* The light that travels along the rail (desktop only). */}
+            <span class="layer-rail pointer-events-none absolute left-0 top-0 hidden h-px w-1/4 lg:block" aria-hidden="true"></span>
+          </ol>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .layer-rail {
+    background: linear-gradient(90deg, transparent, #f87d0d, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer-rail {
+      animation: layer-run 6s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+    }
+    .layer-dot {
+      animation: layer-ping 2.8s ease-out infinite;
+    }
+  }
+  @keyframes layer-run {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(400%);
+    }
+  }
+  @keyframes layer-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    70%,
+    100% {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+</style>

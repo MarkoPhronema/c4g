@@ -1,0 +1,135 @@
+---
+import Icon from '../Icon.astro'
+import SanityImage from '../SanityImage.astro'
+const {eyebrow, heading, intro, columns, cards, outro, tone, circles, animation} = Astro.props
+// Optional anime.js effect, chosen in the Studio: 'icons' draws every icon, 'numbers' rolls the numerals up and draws the icons.
+const anime = animation === 'icons' || animation === 'numbers' ? animation : undefined
+const list: any[] = cards ?? []
+const linked = list.some((card) => card.link?.href)
+// Linked cards always use the light band; unlinked cards are dark unless the tone is set to light.
+const light = linked || tone === 'light'
+// Decorative rings are on unless switched off in the Studio.
+const rings = circles !== false
+// Light tone without links: an open numbered list instead of cards, so it differs from the services grid.
+const list2 = !linked && tone === 'light'
+const cols: Record<number, string> = {2: 'md:grid-cols-2', 3: 'md:grid-cols-2 lg:grid-cols-3', 4: 'md:grid-cols-2 lg:grid-cols-4'}
+const grid = cols[columns ?? 3] ?? cols[3]
+---
+
+{
+  light ? (
+    // Services: warm band with faint background shapes, centred heading, three cards per row.
+    <section data-anime={anime}>
+      <div class="bg-soft-warm relative isolate overflow-hidden py-20 md:py-[6.25rem]">
+        <!-- Two faint orange rings: they drift slowly and (see motion.ts, data-ring) move and swell with scroll; decorative only. -->
+        {rings && <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+          <div class="absolute -right-32 top-1/3 h-[30rem] w-[30rem]" data-ring="0.3"><div class="shape-drift h-full w-full rounded-full border-[3rem] border-orange/[0.07]"></div></div>
+          <div class="absolute bottom-14 left-10 h-[17rem] w-[17rem]" data-ring="-0.2"><div class="shape-drift-alt h-full w-full rounded-full border-[1.75rem] border-orange/[0.07]"></div></div>
+        </div>}
+        <div class="wrap">
+          <div class="mx-auto max-w-3xl text-center" data-fade>
+            {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+            {heading && <h2 class="h2" data-fill>{heading}</h2>}
+            {intro && <p class="mx-auto mt-4 max-w-[60ch]">{intro}</p>}
+          </div>
+
+          {list2 ? (
+            <ol class={`mt-12 grid gap-x-12 gap-y-10 md:mt-16 lg:gap-x-16 ${columns === 3 ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2'}`} data-stagger>
+              {list.map((card, i) => (
+                <li class="relative border-t border-line-strong pt-7">
+                  <div class="flex items-start justify-between gap-6">
+                    <span class="text-[3.25rem] font-semibold leading-none tracking-[-0.03em] text-transparent [-webkit-text-stroke:1.5px_rgb(248_125_13/0.85)]" aria-hidden="true" data-num={i + 1}>{String(i + 1).padStart(2, '0')}</span>
+                    <span class="icon-badge"><Icon name={card.icon} class="h-6 w-6" /></span>
+                  </div>
+                  <h3 class="h3 mb-2 mt-6">{card.title}</h3>
+                  {card.description && <p class="max-w-[52ch]">{card.description}</p>}
+                </li>
+              ))}
+            </ol>
+          ) : (
+          <ul class="mt-12 flex flex-wrap justify-center gap-6 md:mt-16 lg:gap-[1.875rem]">
+            {list.map((card) => (
+              <li class={`w-full md:w-[calc((100%-1.5rem)/2)] ${columns === 2 ? 'lg:w-[calc((100%-1.875rem)/2)]' : columns === 4 ? 'lg:w-[calc((100%-5.625rem)/4)]' : 'lg:w-[calc((100%-3.75rem)/3)]'}`}>
+                {!card.link?.href ? (
+                  // Plain card (no link): same surface, no hover state.
+                  <div class="flex h-full flex-col rounded-[1.25rem] bg-surface p-8 shadow-[0_1px_2px_rgb(16_24_40/0.04)] md:p-10">
+                    <span class="icon-badge">
+                      <Icon name={card.icon} class="h-6 w-6" />
+                    </span>
+                    <h3 class="h3 mb-2 mt-8">{card.title}</h3>
+                    {card.description && <p>{card.description}</p>}
+                  </div>
+                ) : (
+                <a
+                  href={card.link?.href ?? '#'}
+                  class="group relative isolate flex h-full flex-col rounded-[1.25rem] bg-surface p-8 shadow-[0_1px_2px_rgb(16_24_40/0.04)] transition-shadow duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:shadow-[0_18px_40px_-20px_rgb(16_24_40/0.45)] md:p-10"
+                >
+                  <span
+                    class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:opacity-100 group-focus-visible:opacity-100"
+                    style="background: radial-gradient(120% 90% at 100% 0%, rgb(248 125 13 / 0.5) 0%, rgb(248 125 13 / 0.12) 40%, transparent 70%), linear-gradient(160deg, #1d2939 0%, #101828 100%);"
+                    aria-hidden="true"
+                  ></span>
+                  <Icon name={card.icon} class="h-12 w-12 text-orange" strokeWidth={1.4} />
+                  <h3 class="h3 mb-2 mt-10 transition-colors duration-200 group-hover:text-white group-focus-visible:text-white md:mt-16">{card.title}</h3>
+                  {card.description && <p class="mb-8 transition-colors duration-200 group-hover:text-white/70 group-focus-visible:text-white/70">{card.description}</p>}
+                  <span class="mt-auto flex items-center gap-2.5 border-t border-line pt-6 font-semibold text-fg transition-colors duration-200 group-hover:border-white/15 group-hover:text-white group-focus-visible:border-white/15 group-focus-visible:text-white">
+                    Read more
+                    <span class="grid h-6 w-6 place-items-center rounded-full bg-orange text-ink">
+                      <Icon name="arrow-right" class="h-3.5 w-3.5" strokeWidth={2.25} />
+                    </span>
+                  </span>
+                </a>
+                )}
+              </li>
+            ))}
+          </ul>
+          )}
+
+          {outro && <p class="mx-auto mt-12 max-w-[62ch] text-center">{outro}</p>}
+        </div>
+      </div>
+    </section>
+  ) : (
+    // Unlinked cards: an ink panel with photo cards, two per row.
+    <section>
+      <div class="on-ink bg-ink py-20 md:py-[6.25rem]">
+        <div class="wrap">
+          <div class="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-20" data-fade>
+            <div>
+              {eyebrow && <p class="eyebrow mb-4 text-white">{eyebrow}</p>}
+              {heading && <h2 class="h2 text-white" data-fill>{heading}</h2>}
+            </div>
+            {intro && <p class="text-white/70">{intro}</p>}
+          </div>
+
+          <ul class={`mt-12 grid gap-6 md:mt-16 md:grid-cols-2 lg:gap-[1.875rem] ${columns === 3 ? 'lg:grid-cols-3' : ''}`}>
+            {list.map((card) => (
+              <li class="flex flex-col rounded-[1.25rem] bg-ink-2 p-3">
+                {card.image?.asset && (
+                  <div class="aspect-[16/9] overflow-hidden rounded-[0.875rem]">
+                    <SanityImage image={card.image} width={900} sizes="(min-width: 768px) 45vw, 100vw" class="h-full w-full" />
+                  </div>
+                )}
+                <div class="flex flex-1 flex-col p-5 md:p-7">
+                  <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-orange text-ink">
+                      <Icon name={card.icon} class="h-5 w-5" />
+                    </span>
+                    <h3 class="h3 text-white">{card.title}</h3>
+                  </div>
+                  {card.description && <p class="mt-4 text-white/70">{card.description}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          {outro && <p class="mt-12 max-w-[62ch] text-white/70">{outro}</p>}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import {initAnimeEnhancements} from '../../scripts/anime-enhance'
+  initAnimeEnhancements()
+</script>

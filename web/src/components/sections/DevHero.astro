@@ -1,0 +1,161 @@
+---
+import Button from './Button.astro'
+import Icon from '../Icon.astro'
+const {eyebrow, heading, text, primaryCta, secondaryCta, note, stats} = Astro.props
+const trust: {value?: string; label?: string}[] = (stats ?? []).filter((s: any) => s?.value && s?.label)
+---
+
+<section data-hero>
+  <div class="on-ink relative isolate overflow-hidden bg-ink pb-16 pt-16 md:pb-24 md:pt-24">
+    <div class="grid-deco pointer-events-none absolute left-0 top-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="grid-deco grid-deco-br pointer-events-none absolute bottom-0 right-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10">
+      <div class="relative z-10">
+        {eyebrow && <p class="eyebrow mb-5 text-white" data-hero-fade>{eyebrow}</p>}
+        <h1 class="display max-w-[22ch] text-[clamp(2.1rem,3.7vw,3.4rem)] text-white" data-hero-fade>{heading}</h1>
+        {text && <p class="mt-6 max-w-[60ch] whitespace-pre-line text-white/75 md:text-[1.0625rem]" data-hero-fade>{text}</p>}
+        {
+          (primaryCta?.href || secondaryCta?.href) && (
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-hero-fade>
+              <Button link={primaryCta} variant="primary" />
+              <Button link={secondaryCta} variant="secondary" />
+            </div>
+          )
+        }
+        {note && <p class="mt-5 text-sm text-white/60" data-hero-fade>{note}</p>}
+        {
+          trust.length > 0 && (
+            <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-white/10 pt-7" data-hero-fade>
+              {trust.map((s) => (
+                <div>
+                  <dt class="text-sm text-white/60">{s.label}</dt>
+                  <dd class="mt-1 text-[1.75rem] font-semibold leading-none text-white">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </div>
+
+      <!-- A site that builds itself: sketch -> solid blocks -> badges. Everything is visible without JS. -->
+      <div class="dh relative mx-auto w-full max-w-[34rem] lg:max-w-none" data-dev-hero aria-hidden="true">
+        <div class="pointer-events-none absolute inset-[8%] -z-10 rounded-full bg-orange/20 blur-[80px]"></div>
+        <svg viewBox="0 0 560 460" class="block h-auto w-full overflow-visible" fill="none">
+          <defs>
+            <linearGradient id="dh-img" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#F87D0D" stop-opacity="0.55"></stop>
+              <stop offset="1" stop-color="#F87D0D" stop-opacity="0.05"></stop>
+            </linearGradient>
+          </defs>
+          <!-- window -->
+          <rect class="dh-frame" x="20" y="30" width="520" height="400" rx="18" fill="rgb(255 255 255 / 0.04)" stroke="rgb(255 255 255 / 0.28)" stroke-width="1.5"></rect>
+          <g class="dh-bar">
+            <circle cx="46" cy="52" r="5" fill="rgb(255 255 255 / 0.3)"></circle>
+            <circle cx="64" cy="52" r="5" fill="rgb(255 255 255 / 0.3)"></circle>
+            <circle cx="82" cy="52" r="5" fill="rgb(255 255 255 / 0.3)"></circle>
+            <rect class="dh-url" x="110" y="41" width="300" height="22" rx="11" fill="rgb(255 255 255 / 0.08)"></rect>
+            <text x="126" y="56" font-size="11" fill="rgb(255 255 255 / 0.6)" font-family="inherit">clicks4grow.com/new-site</text>
+            <line x1="20" y1="74" x2="540" y2="74" stroke="rgb(255 255 255 / 0.12)"></line>
+          </g>
+          <!-- blocks: [stroke drawn first, then filled] -->
+          <g class="dh-blocks" stroke="rgb(255 255 255 / 0.35)" stroke-width="1.2">
+            <rect class="sk" x="44" y="92" width="26" height="26" rx="8" fill="#F87D0D" fill-opacity="0.9" stroke="#F87D0D"></rect>
+            <rect class="sk" x="300" y="101" width="36" height="8" rx="4" fill="rgb(255 255 255 / 0.22)"></rect>
+            <rect class="sk" x="350" y="101" width="36" height="8" rx="4" fill="rgb(255 255 255 / 0.22)"></rect>
+            <rect class="sk" x="400" y="101" width="36" height="8" rx="4" fill="rgb(255 255 255 / 0.22)"></rect>
+            <rect class="sk" x="450" y="95" width="70" height="22" rx="11" fill="#F87D0D" fill-opacity="0.9" stroke="#F87D0D"></rect>
+
+            <rect class="sk" x="44" y="150" width="220" height="16" rx="8" fill="rgb(255 255 255 / 0.85)"></rect>
+            <rect class="sk" x="44" y="176" width="170" height="16" rx="8" fill="rgb(255 255 255 / 0.85)"></rect>
+            <rect class="sk" x="44" y="210" width="240" height="8" rx="4" fill="rgb(255 255 255 / 0.28)"></rect>
+            <rect class="sk" x="44" y="226" width="200" height="8" rx="4" fill="rgb(255 255 255 / 0.28)"></rect>
+            <rect class="sk dh-btn" x="44" y="256" width="110" height="30" rx="15" fill="#F87D0D" stroke="#F87D0D"></rect>
+            <rect class="sk" x="164" y="256" width="90" height="30" rx="15" fill="rgb(255 255 255 / 0.05)"></rect>
+
+            <rect class="sk" x="320" y="140" width="200" height="150" rx="14" fill="url(#dh-img)"></rect>
+            <rect class="sk" x="44" y="318" width="148" height="90" rx="12" fill="rgb(255 255 255 / 0.07)"></rect>
+            <rect class="sk" x="206" y="318" width="148" height="90" rx="12" fill="rgb(255 255 255 / 0.07)"></rect>
+            <rect class="sk" x="368" y="318" width="152" height="90" rx="12" fill="rgb(255 255 255 / 0.07)"></rect>
+          </g>
+          <g class="dh-inner" fill="rgb(255 255 255 / 0.3)">
+            <circle cx="64" cy="340" r="9" fill="#F87D0D"></circle>
+            <rect x="58" y="362" width="100" height="7" rx="3.5"></rect>
+            <rect x="58" y="378" width="70" height="7" rx="3.5"></rect>
+            <circle cx="226" cy="340" r="9" fill="#F87D0D"></circle>
+            <rect x="220" y="362" width="100" height="7" rx="3.5"></rect>
+            <rect x="220" y="378" width="70" height="7" rx="3.5"></rect>
+            <circle cx="388" cy="340" r="9" fill="#F87D0D"></circle>
+            <rect x="382" y="362" width="100" height="7" rx="3.5"></rect>
+            <rect x="382" y="378" width="70" height="7" rx="3.5"></rect>
+          </g>
+          <path class="dh-line" d="M338 272 L368 244 L398 254 L436 208 L474 194 L504 160" stroke="#FFB067" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle class="dh-end" cx="504" cy="160" r="5" fill="#FFB067"></circle>
+          <!-- cursor -->
+          <g class="dh-cursor" transform="translate(120 330)">
+            <path d="M0 0 L0 18 L5 13.5 L9 22 L12.5 20.5 L8.5 12 L15 11.5 Z" fill="#fff" stroke="#101828" stroke-width="1.2" stroke-linejoin="round"></path>
+          </g>
+        </svg>
+
+        <!-- floating proof badges -->
+        <span class="dh-badge absolute -left-1 top-[15%] inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink-2/95 px-3.5 py-2 text-[0.8125rem] font-semibold text-white shadow-lg sm:-left-4">
+          <Icon name="check" class="h-3.5 w-3.5 text-orange" /> 301 redirects mapped
+        </span>
+        <span class="dh-badge absolute -right-1 top-[44%] inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink-2/95 px-3.5 py-2 text-[0.8125rem] font-semibold text-white shadow-lg sm:-right-4">
+          <Icon name="check" class="h-3.5 w-3.5 text-orange" /> Content in the HTML
+        </span>
+        <span class="dh-badge absolute -bottom-2 left-[10%] inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink-2/95 px-3.5 py-2 text-[0.8125rem] font-semibold text-white shadow-lg">
+          <Icon name="check" class="h-3.5 w-3.5 text-orange" /> Core Web Vitals pass
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-dev-hero]').forEach((host) => {
+    if (prefersReducedMotion()) return
+    onView(
+      host,
+      async () => {
+        const {animate, createTimeline, stagger, svg, utils} = await import('animejs')
+        const q = (s: string) => Array.from(host.querySelectorAll<SVGElement | HTMLElement>(s))
+        const sk = q('.sk')
+        const drawables = svg.createDrawable(sk as any)
+        const inner = q('.dh-inner > *')
+        const badges = q('.dh-badge')
+        const line = svg.createDrawable(q('.dh-line') as any)
+        const frame = svg.createDrawable(q('.dh-frame') as any)
+
+        utils.set(sk, {fillOpacity: 0})
+        utils.set(inner, {opacity: 0})
+        utils.set(q('.dh-bar'), {opacity: 0})
+        utils.set(q('.dh-end'), {opacity: 0})
+        utils.set(q('.dh-cursor'), {opacity: 0})
+        utils.set(badges, {opacity: 0, scale: 0.6})
+
+        const tl = createTimeline({loop: true, loopDelay: 3200, defaults: {ease: 'outQuad'}})
+        tl.set([...inner, ...sk, ...q('.dh-bar'), ...q('.dh-line'), ...q('.dh-end'), ...q('.dh-frame')], {opacity: 1}, 0)
+          .add(frame, {draw: ['0 0', '0 1'], duration: 900, ease: 'inOutQuad'}, 0)
+          .add(q('.dh-bar'), {opacity: [0, 1], duration: 500}, 600)
+          .add(drawables, {draw: ['0 0', '0 1'], duration: 700, delay: stagger(55)}, 700)
+          .add(sk, {fillOpacity: [0, 1], duration: 600, delay: stagger(45)}, 1700)
+          .add(inner, {opacity: [0, 1], translateY: [8, 0], duration: 500, delay: stagger(30)}, 2300)
+          .add(line, {draw: ['0 0', '0 1'], duration: 900, ease: 'inOutQuad'}, 2500)
+          .add(q('.dh-end'), {opacity: [0, 1], scale: [0, 1], duration: 300}, 3350)
+          .add(badges, {opacity: [0, 1], scale: [0.6, 1], duration: 650, delay: stagger(220), ease: 'outBack'}, 2900)
+          .add(q('.dh-cursor'), {opacity: [0, 1], duration: 250}, 3700)
+          .add(q('.dh-cursor'), {translateX: [120, 78], translateY: [330, 280], duration: 900, ease: 'inOutQuad'}, 3700)
+          .add(q('.dh-btn'), {scale: [1, 0.94, 1], duration: 360, transformOrigin: '99px 271px'}, 4650)
+          .add(q('.dh-cursor'), {opacity: [1, 0], duration: 400}, 5300)
+          .add(badges, {opacity: [1, 0], duration: 500}, 6300)
+          .add([...inner, ...sk, ...q('.dh-bar'), ...q('.dh-line'), ...q('.dh-end'), ...q('.dh-frame')], {opacity: 0, duration: 500}, 6400)
+
+        // The badges keep floating slightly while the build loops.
+        animate(badges, {translateY: [-4, 4], duration: 2400, delay: stagger(300), ease: 'inOutSine', loop: true, alternate: true})
+      },
+      '0px',
+    )
+  })
+</script>

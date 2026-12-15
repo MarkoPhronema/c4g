@@ -1,0 +1,21 @@
+---
+import {sanityClient} from 'sanity:client'
+import Layout from '../layouts/Layout.astro'
+import PageContent from '../components/PageContent.astro'
+import {PAGE_PATHS_QUERY, PAGE_QUERY} from '../sanity/queries'
+
+export async function getStaticPaths() {
+  // Imported query (not a module-scope const), since getStaticPaths is hoisted.
+  const pages = await sanityClient.fetch(PAGE_PATHS_QUERY)
+  return pages
+    .filter((page) => page.path && page.path !== 'blog')
+    .map((page) => ({params: {path: page.path}}))
+}
+
+const {path} = Astro.params
+const page = await sanityClient.fetch(PAGE_QUERY, {path: path ?? ''})
+---
+
+<Layout title={page?.seo?.metaTitle || page?.title} description={page?.seo?.metaDescription}>
+  <PageContent page={page} />
+</Layout>

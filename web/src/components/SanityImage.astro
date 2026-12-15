@@ -1,0 +1,30 @@
+---
+// Responsive Sanity image with a blurred LQIP placeholder behind it (no layout shift: the box sets the ratio).
+import {urlFor} from '../sanity/image'
+interface Props {
+  image: any
+  width?: number
+  sizes?: string
+  class?: string
+  imgClass?: string
+  loading?: 'lazy' | 'eager'
+  attrs?: Record<string, string>
+}
+const {image, width = 1200, sizes = '100vw', class: cls = '', imgClass = '', loading = 'lazy', attrs = {}} = Astro.props
+const ready = image?.asset
+const widths = [480, 800, 1200, 1600, 2000].filter((w) => w <= width * 1.6)
+const src = image?.previewSrc ?? (ready ? urlFor(image).width(width).auto('format').quality(78).url() : '')
+const srcset = image?.previewSrc
+  ? undefined
+  : ready
+    ? widths.map((w) => `${urlFor(image).width(w).auto('format').quality(78).url()} ${w}w`).join(', ')
+    : undefined
+---
+
+{
+  ready && (
+    <div class={`relative overflow-hidden ${cls}`} style={image.lqip ? `background-image:url(${image.lqip});background-size:cover;background-position:center` : undefined} {...attrs}>
+      <img src={src} srcset={srcset} sizes={sizes} alt={image.alt ?? ''} loading={loading} decoding="async" class={`h-full w-full object-cover ${imgClass}`} />
+    </div>
+  )
+}

@@ -1,0 +1,153 @@
+---
+import Icon from '../Icon.astro'
+const {eyebrow, heading, text, buttonLabel, microcopy, circles} = Astro.props
+// Short facts taken from the form copy, shown as chips.
+const perks = [
+  {icon: 'clock', label: '30-minute call'},
+  {icon: 'monitor-play', label: 'Live walkthrough'},
+  {icon: 'shield-check', label: 'No obligation'},
+]
+const spendRanges = ['Under $1,000', '$1,000 to $5,000', '$5,000 to $20,000', '$20,000 to $50,000', '$50,000 or more']
+const field =
+  'h-[3.25rem] w-full rounded-[0.75rem] border border-line bg-raised px-4 text-fg transition-colors placeholder:text-muted/70 hover:border-line-strong focus:border-orange focus:outline-none focus:ring-2 focus:ring-orange/25 aria-[invalid=true]:border-error'
+const fields: {name: string; label: string; type: 'text' | 'email' | 'url'; autocomplete: any; required: boolean; error: string; placeholder?: string}[] = [
+  {name: 'name', label: 'Name', type: 'text', autocomplete: 'name', required: true, error: 'Enter your name.'},
+  {name: 'email', label: 'Email', type: 'email', autocomplete: 'email', required: true, error: 'Enter a valid email address.'},
+  {name: 'website', label: 'Website', type: 'text', autocomplete: 'url', required: true, error: 'Enter your website address.', placeholder: 'yoursite.com'},
+]
+---
+
+<section id="audit-form" class="scroll-mt-24">
+  <div class="bg-soft-warm py-20 md:py-[6.25rem]">
+    <div class="wrap">
+      <!-- One card: an ink info panel on the left, the form on white on the right. -->
+      <div class="grid gap-3 rounded-[1.5rem] bg-surface p-3 shadow-[0_30px_70px_-40px_rgb(16_24_40/0.4)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" data-fade>
+        <div class="on-ink relative isolate flex flex-col overflow-hidden rounded-[1.125rem] bg-ink p-8 text-white/75 md:p-10">
+          {circles !== false && <div class="pointer-events-none absolute -bottom-24 -right-24 -z-10 h-64 w-64" data-ring="0.25" aria-hidden="true"><div class="shape-drift h-full w-full rounded-full border-[1.75rem] border-orange/15"></div></div>}
+          {eyebrow && <p class="eyebrow mb-4 text-white">{eyebrow}</p>}
+          {heading && <h2 class="h2 text-white" data-fill>{heading}</h2>}
+          {text && <p class="mt-5 max-w-[52ch]">{text}</p>}
+          <ul class="mt-8 space-y-4 border-t border-white/10 pt-8 lg:mt-auto">
+            {perks.map((perk) => (
+              <li class="flex items-center gap-3 font-semibold text-white">
+                <span class="grid h-9 w-9 place-items-center rounded-full bg-orange text-ink"><Icon name={perk.icon} class="h-4 w-4" /></span>
+                {perk.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Posts to /contact.php (web/public/contact.php), which emails the request. -->
+        <div class="flex flex-col gap-4">
+        <form class="grid content-start gap-5 p-5 sm:grid-cols-2 md:p-10" data-audit-form action="/contact.php" method="post" novalidate>
+          {
+            fields.map((f) => (
+              <div class={f.name === 'website' ? 'sm:col-span-2' : ''}>
+                <label for={`f-${f.name}`} class="mb-2 block text-sm font-semibold text-fg">
+                  {f.label}
+                </label>
+                <input
+                  id={`f-${f.name}`}
+                  name={f.name}
+                  type={f.type}
+                  autocomplete={f.autocomplete}
+                  required={f.required}
+                  placeholder={f.placeholder}
+                  aria-describedby={`e-${f.name}`}
+                  class={field}
+                />
+                <p id={`e-${f.name}`} class="mt-2 hidden text-sm text-error" data-error>
+                  {f.error}
+                </p>
+              </div>
+            ))
+          }
+          <div>
+            <label for="f-adSpend" class="mb-2 block text-sm font-semibold text-fg">Monthly ad spend</label>
+            <select id="f-adSpend" name="adSpend" required aria-describedby="e-adSpend" class={field}>
+              <option value="">Select a range</option>
+              {spendRanges.map((range) => <option>{range}</option>)}
+            </select>
+            <p id="e-adSpend" class="mt-2 hidden text-sm text-error" data-error>Choose a range.</p>
+          </div>
+          <div>
+            <label for="f-phone" class="mb-2 block text-sm font-semibold text-fg">
+              Phone <span class="font-normal text-muted">(optional)</span>
+            </label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" class={field} />
+          </div>
+          <!-- Records which button brought the visitor here, to measure which CTA converts. -->
+          <input type="hidden" name="ctaSource" value="" />
+          <!-- Honeypot: hidden from people, bots fill it in and are ignored by the server. -->
+          <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+            <label for="f-company">Company</label>
+            <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="pt-2 sm:col-span-2">
+            <button class="btn btn-primary w-full" type="submit">{buttonLabel || 'Get My Free Audit'}</button>
+            {microcopy && <p class="mt-3 text-sm text-muted">{microcopy}</p>}
+            <p class="mt-4 hidden font-medium text-success" role="status" data-success>
+              Thanks, your request is in. We will reply within one business day.
+            </p>
+            <p class="mt-4 hidden font-medium text-error" role="alert" data-failure>
+              Sorry, something went wrong and your request was not sent. Please try again or email us directly.
+            </p>
+          </div>
+        </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-audit-form]')
+  if (form) {
+    const source = form.querySelector<HTMLInputElement>('input[name="ctaSource"]')
+    document.querySelectorAll<HTMLAnchorElement>('a[href$="#audit-form"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (source) source.value = link.dataset.cta ?? link.textContent?.trim() ?? ''
+      })
+    })
+
+    const check = (field: HTMLInputElement | HTMLSelectElement) => {
+      const valid = field.checkValidity()
+      field.setAttribute('aria-invalid', String(!valid))
+      document.getElementById(`e-${field.name}`)?.classList.toggle('hidden', valid)
+      return valid
+    }
+    const required = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')
+    // Validate on blur, not on submit.
+    required.forEach((field) => field.addEventListener('blur', () => check(field)))
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const invalid = [...required].filter((field) => !check(field))
+      if (invalid.length) {
+        invalid[0].focus()
+        return
+      }
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+      const success = form.querySelector('[data-success]')
+      const failure = form.querySelector('[data-failure]')
+      success?.classList.add('hidden')
+      failure?.classList.add('hidden')
+      if (button) button.disabled = true
+      try {
+        const response = await fetch(form.getAttribute('action') ?? '/contact.php', {
+          method: 'POST',
+          body: new FormData(form),
+        })
+        const result = await response.json().catch(() => null)
+        if (!response.ok || !result?.ok) throw new Error(result?.error ?? 'failed')
+        // Confirmation on the same page, no redirect.
+        form.reset()
+        success?.classList.remove('hidden')
+      } catch {
+        failure?.classList.remove('hidden')
+      } finally {
+        if (button) button.disabled = false
+      }
+    })
+  }
+</script>

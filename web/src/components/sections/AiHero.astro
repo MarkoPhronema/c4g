@@ -1,0 +1,71 @@
+---
+import Button from './Button.astro'
+import Icon from '../Icon.astro'
+const {eyebrow, heading, text, primaryCta, secondaryCta, note, chips} = Astro.props
+const engines: string[] = (chips ?? []).filter(Boolean)
+---
+
+<section data-hero>
+  <div class="on-ink relative isolate overflow-hidden bg-ink pb-16 pt-16 md:pb-24 md:pt-24">
+    <div class="grid-deco pointer-events-none absolute left-0 top-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="grid-deco grid-deco-br pointer-events-none absolute bottom-0 right-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,6.5fr)_minmax(0,5.5fr)] lg:gap-8">
+      <div class="relative z-10">
+        {eyebrow && <p class="eyebrow mb-5 text-white" data-hero-fade>{eyebrow}</p>}
+        <h1 class="display max-w-[24ch] text-[clamp(2.1rem,3.7vw,3.4rem)] text-white" data-hero-fade>{heading}</h1>
+        {text && <p class="mt-6 max-w-[62ch] whitespace-pre-line text-white/75 md:text-[1.0625rem]" data-hero-fade>{text}</p>}
+        {
+          (primaryCta?.href || secondaryCta?.href) && (
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-hero-fade>
+              <Button link={primaryCta} variant="primary" />
+              <Button link={secondaryCta} variant="secondary" />
+            </div>
+          )
+        }
+        {note && <p class="mt-5 text-sm text-white/60" data-hero-fade>{note}</p>}
+        {
+          engines.length > 0 && (
+            <div class="mt-10 border-t border-white/10 pt-7" data-hero-fade>
+              <p class="text-sm text-white/60">Engines we optimize for</p>
+              <ul class="mt-4 flex flex-wrap gap-2.5">
+                {engines.map((name) => (
+                  <li class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] py-1.5 pl-2 pr-4 text-sm font-semibold text-white">
+                    <span class="grid h-6 w-6 place-items-center rounded-full bg-orange text-ink">
+                      <Icon name="sparkles" class="h-3.5 w-3.5" />
+                    </span>
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Citation network: the CSS glow shows until WebGL is ready, and stays for browsers without it. -->
+      <div
+        class="ai-host relative mx-auto aspect-square w-full max-w-[34rem] lg:max-w-none"
+        style="background: radial-gradient(46% 46% at 50% 50%, rgb(248 125 13 / 0.3), transparent 70%)"
+        data-ai-scene
+        aria-hidden="true"
+      >
+        <canvas class="ai-canvas absolute inset-0 h-full w-full" data-ai-canvas></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ai-canvas {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .ai-host[data-ai-ready] .ai-canvas {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import {initAiScenes} from '../../scripts/ai-scene'
+  initAiScenes()
+</script>

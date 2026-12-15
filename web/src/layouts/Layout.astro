@@ -1,0 +1,259 @@
+---
+import '../styles/global.css'
+import {sanityClient} from 'sanity:client'
+import {NAV_QUERY} from '../sanity/queries'
+import Logo from '../components/Logo.astro'
+import LogoFull from '../components/LogoFull.astro'
+import LogoWide from '../components/LogoWide.astro'
+import Icon from '../components/Icon.astro'
+
+interface Props {
+  title?: string | null
+  description?: string | null
+}
+
+const {title, description} = Astro.props
+const nav = await sanityClient.fetch(NAV_QUERY)
+
+// Menu order follows the sitemap; pages not listed here go last.
+const ORDER = ['ppc-management', 'seo-services', 'web-development', 'industries', 'case-studies', 'blog', 'about', 'about-us', 'contact']
+// Legal pages live in the footer only, never in the main menu.
+const FOOTER_ONLY = ['privacy-policy', 'terms']
+const items = [...nav].filter((item) => !FOOTER_ONLY.includes(item.path ?? '')).sort((a, b) => {
+  const ai = ORDER.indexOf(a.path ?? '')
+  const bi = ORDER.indexOf(b.path ?? '')
+  return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi)
+})
+// Strip the deploy base (e.g. /new) so active-link matching works in a subfolder build.
+const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/'
+
+// Mega menu: only these two services open a panel with their sub-pages.
+// Icon and one-line description are looked up by the last path segment; unknown pages fall back to the title only.
+const MEGA = ['ppc-management', 'seo-services']
+const MEGA_INFO: Record<string, {text: string; icon: string}> = {
+  'ppc-management': {text: 'Paid search measured against cost per acquisition, not impressions.', icon: 'mouse-pointer-click'},
+  'seo-services': {text: 'Organic search built around revenue: technical, local, ecommerce and B2B.', icon: 'search'},
+  'ecommerce-ppc': {text: 'Shopping, Performance Max and Search measured against ROAS.', icon: 'shopping-cart'},
+  'ppc-lead-generation': {text: 'Form fills, calls and booked consultations at a cost per lead you can track.', icon: 'phone-call'},
+  'paid-social': {text: 'Meta campaigns that build demand and retarget site visitors.', icon: 'megaphone'},
+  'technical-seo-audit': {text: 'Crawl, rendering and structure diagnostics that end in a fix list.', icon: 'wrench'},
+  'ai-search-optimization': {text: 'Visibility inside ChatGPT, Google AI Overviews and Gemini.', icon: 'sparkles'},
+  'local-seo': {text: 'Show up where nearby buyers are already searching.', icon: 'map-pin'},
+  'b2b-seo': {text: 'Organic search built for long sales cycles and qualified leads.', icon: 'briefcase'},
+  'ecommerce-seo': {text: 'Category and product pages that rank and convert.', icon: 'store'},
+}
+const infoFor = (path: string | null | undefined) => MEGA_INFO[(path ?? '').split('/').filter(Boolean).pop() ?? '']
+const megaKids = (item: any) => (item.children ?? []).filter((child: any) => child.path)
+
+// Footer columns: every page with sub-pages gets its own column, the rest are grouped as "Company".
+// The home page also references these pages, so it shows up as a "child" (empty path): drop it.
+// Web Development is left out of the footer.
+const footerItems = items
+  .filter((item) => item.path !== 'web-development')
+  .map((item) => ({...item, children: (item.children ?? []).filter((child: any) => child.path)}))
+const serviceColumns = footerItems.filter((item) => item.children.length)
+const companyLinks = footerItems.filter((item) => !item.children.length)
+const legalLinks = [
+  {label: 'Privacy Policy', href: '/privacy-policy/'},
+  {label: 'Terms', href: '/terms/'},
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8f8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title || 'Clicks4Grow'}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body class="min-h-screen overflow-x-clip bg-night font-sans text-muted">
+    <a href="#main" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70]">Skip to content</a>
+
+    <header data-nav class="group/nav fixed inset-x-0 top-0 z-50 bg-ink">
+      <nav
+        class="on-ink flex h-[4.75rem] w-full items-center justify-between gap-6 px-5 text-white sm:px-8 2xl:px-12"
+        aria-label="Main"
+      >
+        <a href="/" class="flex shrink-0 items-center gap-2.5 text-[1.25rem] font-semibold tracking-[-0.02em] text-white" aria-label="Clicks4Grow home">
+          <LogoFull class="h-12 w-auto text-white" />
+        </a>
+
+        <ul class="hidden items-center text-[0.9375rem] font-semibold xl:flex">
+          {
+            items.map((item) => {
+              const href = `/${item.path}/`
+              const active = current.startsWith(href)
+              const kids = MEGA.includes(item.path ?? '') ? megaKids(item) : []
+              const linkClass = `whitespace-nowrap rounded-full px-3.5 py-2 transition-colors duration-200 hover:bg-white/10 hover:text-orange focus-visible:bg-white/10 ${active ? 'bg-white/10 text-orange' : 'text-white'}`
+              return kids.length ? (
+                // Mega menu: the li spans the full header height so the pointer never leaves the hover area on its way to the panel.
+                <li class="group/mega flex h-[4.75rem] items-center">
+                  <a href={href} aria-current={active ? 'page' : undefined} aria-haspopup="true" class={`${linkClass} inline-flex items-center gap-1.5 group-hover/mega:bg-white/10 group-hover/mega:text-orange group-focus-within/mega:text-orange`}>
+                    {item.title}
+                    <Icon name="chevron-down" class="h-4 w-4" />
+                  </a>
+                  <div class="invisible absolute inset-x-0 top-full opacity-0 transition-opacity duration-200 group-focus-within/mega:visible group-focus-within/mega:opacity-100 group-hover/mega:visible group-hover/mega:opacity-100">
+                    <div class="border-t border-white/10 bg-ink shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]">
+                      <div class="wrap grid grid-cols-[19rem_minmax(0,1fr)] gap-12 py-10">
+                        <div class="flex flex-col border-r border-white/10 pr-10">
+                          <span class="grid h-12 w-12 place-items-center rounded-full bg-orange text-ink">
+                            <Icon name={infoFor(item.path)?.icon ?? 'layers'} class="h-6 w-6" />
+                          </span>
+                          <a href={href} class="mt-5 text-xl font-semibold tracking-[-0.01em] text-white transition-colors hover:text-orange">{item.title}</a>
+                          {infoFor(item.path) && <p class="mt-2 text-[0.9375rem] font-normal leading-relaxed text-white/65">{infoFor(item.path)?.text}</p>}
+                          <a href={href} class="mt-6 inline-flex items-center gap-2 font-semibold text-orange">
+                            Overview
+                            <Icon name="arrow-right" class="h-4 w-4" />
+                          </a>
+                        </div>
+                        <ul class="grid content-start gap-x-6 gap-y-2 lg:grid-cols-2">
+                          {kids.map((child: any) => (
+                            <li>
+                              <a href={`/${child.path}/`} class="group/kid flex items-start gap-4 rounded-2xl p-4 transition-colors duration-200 hover:bg-white/[0.06] focus-visible:bg-white/[0.06]">
+                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/[0.08] text-orange">
+                                  <Icon name={infoFor(child.path)?.icon ?? 'layers'} class="h-5 w-5" />
+                                </span>
+                                <span>
+                                  <span class="block font-semibold text-white transition-colors group-hover/kid:text-orange group-focus-visible/kid:text-orange">{child.title}</span>
+                                  {infoFor(child.path) && <span class="mt-1 block text-sm font-normal leading-snug text-white/60">{infoFor(child.path)?.text}</span>}
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              ) : (
+                <li>
+                  <a href={href} aria-current={active ? 'page' : undefined} class={linkClass}>
+                    {item.title}
+                  </a>
+                </li>
+              )
+            })
+          }
+        </ul>
+
+        <div class="flex items-center gap-2">
+          <a href="/#audit-form" class="btn btn-primary hidden text-[0.9375rem] sm:inline-flex">
+            Free estimate
+          </a>
+          <details class="relative xl:hidden">
+            <summary class="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-orange text-ink [&::-webkit-details-marker]:hidden" aria-label="Open menu">
+              <Icon name="menu" class="h-5 w-5" />
+            </summary>
+            <div class="absolute right-0 mt-4 w-72 rounded-[1.25rem] bg-surface p-2 text-fg shadow-[0_20px_50px_-20px_rgb(16_24_40/0.4)]">
+              <ul class="flex flex-col">
+                {
+                  items.map((item) => (
+                    <li>
+                      <a href={`/${item.path}/`} class="block rounded-2xl px-4 py-3 font-semibold hover:bg-raised">
+                        {item.title}
+                      </a>
+                      {MEGA.includes(item.path ?? '') && (
+                        <ul class="mb-1 ml-4 border-l border-line pl-2">
+                          {megaKids(item).map((child: any) => (
+                            <li>
+                              <a href={`/${child.path}/`} class="block rounded-2xl px-4 py-2 text-[0.9375rem] hover:bg-raised">{child.title}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))
+                }
+                <li class="p-2 sm:hidden">
+                  <a href="/#audit-form" class="btn btn-primary w-full">Free estimate</a>
+                </li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main" class="pt-[4.75rem]">
+      <slot />
+    </main>
+
+    <footer>
+      <div class="on-ink bg-ink text-white/70">
+        <div class="wrap grid gap-14 pb-14 pt-20 lg:grid-cols-[1.2fr_2fr]">
+          <div>
+            <a href="/" class="flex items-center gap-3 text-2xl font-semibold tracking-[-0.02em] text-white">
+              <LogoWide class="h-9 w-auto text-white" />
+            </a>
+            <p class="mt-5 max-w-xs">PPC, SEO and web development, run by the specialists who plan it.</p>
+            <a href="/#audit-form" class="btn btn-primary mt-8">
+              Free estimate
+            </a>
+          </div>
+          <nav class="grid grid-cols-2 content-start gap-x-8 gap-y-10 sm:grid-cols-3" aria-label="Footer">
+            {
+              serviceColumns.map((col) => (
+                <div>
+                  <p class="mb-5 text-sm font-semibold uppercase tracking-[0.08em] text-white">
+                    <a href={`/${col.path}/`} class="transition-colors hover:text-orange">{col.title}</a>
+                  </p>
+                  <ul class="space-y-3">
+                    {col.children.map((child) => (
+                      <li>
+                        <a href={`/${child.path}/`} class="transition-colors hover:text-orange">
+                          {child.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+            <div>
+              <p class="mb-5 text-sm font-semibold uppercase tracking-[0.08em] text-white">Company</p>
+              <ul class="space-y-3">
+                {
+                  companyLinks.map((item) => (
+                    <li>
+                      <a href={`/${item.path}/`} class="transition-colors hover:text-orange">
+                        {item.title}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </nav>
+        </div>
+        <div class="border-t border-white/10">
+          <div class="wrap flex flex-col gap-4 py-7 text-sm md:flex-row md:items-center md:justify-between">
+            <p>© {new Date().getFullYear()} Clicks4Grow. All rights reserved.</p>
+            <ul class="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {
+                legalLinks.map((link) => (
+                  <li>
+                    <a href={link.href} class="transition-colors hover:text-orange">
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            <p>
+              Created by{' '}
+              <a href="https://www.yo1engineering.com/" target="_blank" rel="noopener" class="font-semibold text-white transition-colors hover:text-orange">Yo1Engineering</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/motion'
+      import '../scripts/calendly'
+    </script>
+  </body>
+</html>

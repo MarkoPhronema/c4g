@@ -1,0 +1,25 @@
+---
+import Icon from '../Icon.astro'
+const {quote, name, role, company} = Astro.props
+// Hidden until a quote, a name and a company are all filled in.
+const show = quote && name && company
+---
+
+{
+  show && (
+    <section class="section">
+      <figure class="wrap">
+        <div class="rounded-[1.25rem] bg-surface p-8 md:p-14">
+        <Icon name="quote" class="h-10 w-10 text-orange" />
+        <blockquote class="mt-6 max-w-[40ch] text-[clamp(1.4rem,2.4vw,2rem)] font-semibold leading-[1.35] tracking-[-0.02em] text-fg">
+          {quote}
+        </blockquote>
+        <figcaption class="mt-8 text-muted">
+          <span class="font-medium text-fg">{name}</span>
+          {role && `, ${role}`}, {company}
+        </figcaption>
+        </div>
+      </figure>
+    </section>
+  )
+}

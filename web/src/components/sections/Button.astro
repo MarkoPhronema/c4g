@@ -1,0 +1,25 @@
+---
+import Icon from '../Icon.astro'
+interface Props {
+  link?: {label?: string | null; href?: string | null} | null
+  variant?: 'primary' | 'secondary' | 'text' | string | null
+  class?: string
+  arrow?: boolean
+}
+const {link, variant = 'primary', class: extra = '', arrow = false} = Astro.props
+const classes: Record<string, string> = {primary: 'btn btn-primary', secondary: 'btn btn-secondary', text: 'link'}
+const cls = `${classes[variant ?? 'primary'] ?? classes.primary} ${extra}`
+---
+
+{
+  link?.label && link?.href && (
+    <a class={cls} href={link.href} data-cta={link.label}>
+      {link.label}
+      {arrow && variant !== 'text' && (
+        <span class="btn-icon">
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </span>
+      )}
+    </a>
+  )
+}

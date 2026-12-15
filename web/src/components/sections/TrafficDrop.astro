@@ -1,0 +1,124 @@
+---
+import Icon from '../Icon.astro'
+const {eyebrow, heading, intro, causes, link, chartTitle, dropLabel} = Astro.props
+const items: any[] = (causes ?? []).filter((c: any) => c?.title)
+---
+
+<section class="section">
+  <div class="wrap grid items-start gap-12 lg:grid-cols-[minmax(0,5.5fr)_minmax(0,6.5fr)] lg:gap-16">
+    <div data-fade>
+      {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+      {heading && <h2 class="h2" data-fill>{heading}</h2>}
+      {intro && <p class="mt-6 max-w-[56ch] whitespace-pre-line md:text-[1.0625rem]">{intro}</p>}
+
+      {
+        items.length > 0 && (
+          <ol class="mt-9 space-y-3">
+            {items.map((c, i) => (
+              <li class="td-cause flex gap-4 rounded-[20px] border border-line-strong bg-white p-5" data-cause={i}>
+                <span class="grid h-9 w-9 flex-none place-items-center rounded-full bg-ink text-sm font-semibold text-white">{i + 1}</span>
+                <div>
+                  <h3 class="font-semibold leading-snug text-fg">{c.title}</h3>
+                  {c.text && <p class="mt-1.5 text-[0.9375rem]">{c.text}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+      {
+        link?.href && link?.label && (
+          <p class="mt-8">
+            <a href={link.href} data-cta={link.label} class="inline-flex items-center gap-2 font-semibold text-fg underline decoration-orange decoration-2 underline-offset-[0.3em] transition-colors hover:text-orange">
+              {link.label}
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          </p>
+        )
+      }
+    </div>
+
+    <!-- The chart draws itself on scroll: the grey line is the typical rebuild, the orange one the protected build. -->
+    <figure class="panel on-ink relative isolate overflow-hidden bg-ink p-6 md:p-9 lg:sticky lg:top-28" data-drop-chart data-fade>
+      <div class="grid-deco pointer-events-none absolute right-0 top-0 -z-10 h-48 w-64" aria-hidden="true"></div>
+      <figcaption class="flex flex-wrap items-start justify-between gap-4">
+        <p class="text-sm font-semibold uppercase tracking-[0.08em] text-white/70">{chartTitle || 'Organic traffic after launch'}</p>
+        <p class="text-right">
+          <span class="block text-[2.75rem] font-semibold leading-none tracking-[-0.03em] text-white"><span class="text-orange">&minus;</span><span data-drop-count>40</span><span class="text-orange">%</span></span>
+          <span class="mt-1 block text-sm text-white/60">{dropLabel || 'typical rebuild, two months in'}</span>
+        </p>
+      </figcaption>
+
+      <svg viewBox="0 0 600 340" class="mt-6 block h-auto w-full overflow-visible" fill="none" role="img" aria-label="Traffic after a typical rebuild falls by forty percent. Traffic after a protected rebuild keeps growing.">
+        <defs>
+          <linearGradient id="td-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F87D0D" stop-opacity="0.28"></stop>
+            <stop offset="1" stop-color="#F87D0D" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        {[60, 120, 180, 240, 300].map((y) => <line x1="30" x2="580" y1={y} y2={y} stroke="rgb(255 255 255 / 0.08)"></line>)}
+        <line class="td-launch" x1="250" x2="250" y1="40" y2="310" stroke="rgb(255 255 255 / 0.4)" stroke-dasharray="4 6"></line>
+        <text class="td-launch" x="258" y="56" font-size="12" font-weight="600" fill="rgb(255 255 255 / 0.7)" font-family="inherit">Launch day</text>
+        <path class="td-area" d="M250 142 C262 150 270 164 290 160 S360 130 420 112 S520 84 570 66 L570 310 L250 310 Z" fill="url(#td-area)"></path>
+        <path class="td-grey" d="M30 150 C70 138 110 162 150 146 S220 138 250 142 L262 228 C300 236 340 226 380 238 S480 232 570 240" stroke="rgb(255 255 255 / 0.5)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path class="td-orange" d="M30 150 C70 138 110 162 150 146 S220 138 250 142 C262 150 270 164 290 160 S360 130 420 112 S520 84 570 66" stroke="#F87D0D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle class="td-end" cx="570" cy="240" r="6" fill="rgb(255 255 255 / 0.85)"></circle>
+        <circle class="td-end" cx="570" cy="66" r="7" fill="#F87D0D"></circle>
+      </svg>
+
+      <ul class="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-sm text-white/75">
+        <li class="inline-flex items-center gap-2"><span class="h-0.5 w-6 rounded bg-white/50"></span>Typical rebuild</li>
+        <li class="inline-flex items-center gap-2"><span class="h-1 w-6 rounded bg-orange"></span>Rebuild with redirects, HTML content and structure kept</li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-drop-chart]').forEach((host) => {
+    if (prefersReducedMotion()) return
+    onView(host, async () => {
+      const {animate, createTimeline, svg, utils, stagger} = await import('animejs')
+      const q = (s: string) => Array.from(host.querySelectorAll<SVGElement>(s))
+      const counter = host.querySelector<HTMLElement>('[data-drop-count]')
+      const causes = Array.from(document.querySelectorAll<HTMLElement>('.td-cause'))
+      const grey = svg.createDrawable(q('.td-grey') as any)
+      const orange = svg.createDrawable(q('.td-orange') as any)
+
+      utils.set(q('.td-area'), {opacity: 0})
+      utils.set(q('.td-end'), {opacity: 0})
+      utils.set(q('.td-launch'), {opacity: 0})
+      if (counter) counter.textContent = '0'
+
+      const tl = createTimeline({defaults: {ease: 'inOutQuad'}})
+      tl.add(q('.td-launch'), {opacity: [0, 1], duration: 500}, 0)
+        .add(grey, {draw: ['0 0', '0 1'], duration: 2400}, 300)
+        .add(orange, {draw: ['0 0', '0 1'], duration: 2400}, 300)
+        .add(q('.td-area'), {opacity: [0, 1], duration: 900, ease: 'outQuad'}, 1800)
+        .add(q('.td-end'), {opacity: [0, 1], scale: [0, 1], duration: 400, ease: 'outBack', delay: stagger(150)}, 2500)
+
+      const state = {n: 0}
+      animate(state, {
+        n: 40,
+        duration: 900,
+        delay: 1250,
+        ease: 'outQuad',
+        onUpdate: () => {
+          if (counter) counter.textContent = String(Math.round(state.n))
+        },
+      })
+
+      // The three causes light up one after another as the grey line falls.
+      causes.forEach((el, i) => {
+        animate(el, {
+          borderColor: ['rgba(16,24,40,0.18)', 'rgba(248,125,13,1)', 'rgba(16,24,40,0.18)'],
+          duration: 1400,
+          delay: 1300 + i * 380,
+          ease: 'inOutQuad',
+        })
+      })
+    })
+  })
+</script>

@@ -1,0 +1,13 @@
+---
+import Button from '../sections/Button.astro'
+const {node} = Astro.props
+---
+
+{
+  node?.button?.href && node?.button?.label && (
+    <aside class="not-prose mt-10 flex flex-col items-start gap-5 rounded-[20px] border border-line-strong bg-white p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+      {node.text && <p class="text-[1.125rem] font-semibold leading-snug text-fg">{node.text}</p>}
+      <Button link={node.button} variant="secondary" class="shrink-0 !no-underline" />
+    </aside>
+  )
+}

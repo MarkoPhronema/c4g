@@ -1,0 +1,80 @@
+---
+const {eyebrow, heading, intro, tiers} = Astro.props
+const items: any[] = (tiers ?? []).filter((t: any) => t?.title).slice(0, 3)
+const counts = [3, 7, 14]
+const skins = [
+  {card: 'bg-white border border-line-strong', text: 'text-fg', body: '', tag: 'text-orange', node: '#101828', line: 'rgb(16 24 40 / 0.18)', lift: 'lg:mt-24'},
+  {card: 'bg-soft-warm border border-line-strong', text: 'text-fg', body: '', tag: 'text-orange', node: '#101828', line: 'rgb(16 24 40 / 0.22)', lift: 'lg:mt-12'},
+  {card: 'on-ink bg-ink', text: 'text-white', body: 'text-white/75', tag: 'text-orange', node: '#F87D0D', line: 'rgb(255 255 255 / 0.22)', lift: 'lg:mt-0'},
+]
+// A small network per tier: one hub plus rings of nodes. More nodes = more moving parts.
+function graph(n: number) {
+  const nodes: {x: number; y: number; hub?: boolean}[] = [{x: 80, y: 50, hub: true}]
+  const rest = n - 1
+  for (let i = 0; i < rest; i++) {
+    const ring = i < 6 ? 0 : 1
+    const inRing = ring === 0 ? Math.min(6, rest) : rest - 6
+    const idx = ring === 0 ? i : i - 6
+    const a = (idx / inRing) * Math.PI * 2 + (ring ? 0.4 : 0)
+    const rx = ring === 0 ? 30 : 62
+    const ry = ring === 0 ? 20 : 40
+    nodes.push({x: 80 + Math.cos(a) * rx, y: 50 + Math.sin(a) * ry})
+  }
+  return nodes
+}
+---
+
+{
+  items.length > 0 && (
+    <section class="section" data-ladder>
+      <div class="wrap">
+        <div class="mx-auto max-w-[52rem] text-center" data-fade>
+          {eyebrow && <p class="eyebrow mb-4 justify-center">{eyebrow}</p>}
+          {heading && <h2 class="h2" data-fill>{heading}</h2>}
+          {intro && <p class="mt-6 md:text-[1.0625rem]">{intro}</p>}
+        </div>
+
+        {/* A staircase: each size sits one step higher, and its network of parts grows with it. */}
+        <ol class="mt-14 grid items-end gap-5 lg:grid-cols-3">
+          {items.map((t, i) => {
+            const k = skins[i]
+            const nodes = graph(counts[i])
+            return (
+              <li class={`ld-card panel relative isolate overflow-hidden p-7 md:p-9 ${k.card} ${k.lift}`}>
+                {i === 2 && <div class="grid-deco pointer-events-none absolute right-0 top-0 -z-10 h-40 w-56" aria-hidden="true"></div>}
+                <svg viewBox="0 0 160 100" class="mb-6 h-auto w-full max-w-[18rem]" fill="none" aria-hidden="true">
+                  {nodes.slice(1).map((n) => <line class="ld-edge" x1="80" y1="50" x2={n.x} y2={n.y} stroke={k.line} stroke-width="1"></line>)}
+                  {nodes.map((n) => <circle class="ld-node" cx={n.x} cy={n.y} r={n.hub ? 8 : 4.4} fill={n.hub ? '#F87D0D' : k.node}></circle>)}
+                </svg>
+                {t.tag && <p class={`text-sm font-semibold uppercase tracking-[0.08em] ${k.tag}`}>{t.tag}</p>}
+                <h3 class={`h3 mt-2 text-[1.375rem] ${k.text}`}>{t.title}</h3>
+                {t.text && <p class={`mt-4 ${k.body}`}>{t.text}</p>}
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-ladder]').forEach((host) => {
+    if (prefersReducedMotion()) return
+    onView(host, async () => {
+      const {animate, stagger, svg, utils} = await import('animejs')
+      host.querySelectorAll<HTMLElement>('.ld-card').forEach((card, i) => {
+        const edges = Array.from(card.querySelectorAll<SVGElement>('.ld-edge'))
+        const nodes = Array.from(card.querySelectorAll<SVGElement>('.ld-node'))
+        utils.set(nodes, {opacity: 0, scale: 0, transformOrigin: 'center', transformBox: 'fill-box'})
+        const drawn = svg.createDrawable(edges as any)
+        animate(drawn, {draw: ['0 0', '0 1'], duration: 700, delay: stagger(45, {start: 250 + i * 350}), ease: 'inOutQuad'})
+        animate(nodes, {opacity: [0, 1], scale: [0, 1], duration: 500, delay: stagger(45, {start: 450 + i * 350}), ease: 'outBack'})
+        // Afterwards the network breathes: the nodes swell and settle at slightly different times.
+        animate(nodes, {scale: [1, 1.35, 1], duration: 2600, delay: stagger(140, {start: 2200 + i * 350, from: 'random'}), ease: 'inOutSine', loop: true, loopDelay: 1800})
+      })
+    })
+  })
+</script>

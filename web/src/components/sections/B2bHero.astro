@@ -1,0 +1,142 @@
+---
+import Button from './Button.astro'
+const {eyebrow, heading, text, primaryCta, secondaryCta, note, stats} = Astro.props
+const trust: {value?: string; label?: string}[] = (stats ?? []).filter((s: any) => s?.value && s?.label)
+// 120 searchers scattered over the field (seeded, so the layout is the same on every build). Nine are target accounts.
+let seed = 7
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+const targets = [6, 19, 33, 47, 58, 72, 88, 101, 115]
+const CHOSEN = 47
+const dots = Array.from({length: 120}, (_, i) => ({i, x: 12 + rnd() * 496, y: 28 + rnd() * 262, target: targets.includes(i)}))
+const chosen = dots[CHOSEN]
+const people = [{x: 70, t: 'Champion'}, {x: 195, t: 'Finance'}, {x: 325, t: 'IT'}, {x: 450, t: 'Procurement'}]
+---
+
+<section data-hero>
+  <div class="on-ink relative isolate overflow-hidden bg-ink pb-16 pt-16 md:pb-24 md:pt-24">
+    <div class="grid-deco pointer-events-none absolute left-0 top-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="grid-deco grid-deco-br pointer-events-none absolute bottom-0 right-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10">
+      <div class="relative z-10">
+        {eyebrow && <p class="eyebrow mb-5 text-white" data-hero-fade>{eyebrow}</p>}
+        <h1 class="display max-w-[22ch] text-[clamp(2.1rem,3.7vw,3.4rem)] text-white" data-hero-fade>{heading}</h1>
+        {text && <p class="mt-6 max-w-[60ch] whitespace-pre-line text-white/75 md:text-[1.0625rem]" data-hero-fade>{text}</p>}
+        {
+          (primaryCta?.href || secondaryCta?.href) && (
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-hero-fade>
+              <Button link={primaryCta} variant="primary" />
+              <Button link={secondaryCta} variant="secondary" />
+            </div>
+          )
+        }
+        {note && <p class="mt-5 text-sm text-white/60" data-hero-fade>{note}</p>}
+        {
+          trust.length > 0 && (
+            <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-white/10 pt-7" data-hero-fade>
+              {trust.map((s) => (
+                <div>
+                  <dt class="text-sm text-white/60">{s.label}</dt>
+                  <dd class="mt-1 text-[1.75rem] font-semibold leading-none text-white">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </div>
+
+      <!-- A crowd of searchers, a scan that finds the few target accounts, then one account opens into its buying committee. Final state is visible without JS. -->
+      <div class="relative mx-auto w-full max-w-[32rem] lg:max-w-none" data-b2b-hero aria-hidden="true">
+        <div class="pointer-events-none absolute inset-[10%] -z-10 rounded-full bg-orange/20 blur-[80px]"></div>
+        <svg viewBox="0 0 520 480" class="block h-auto w-full overflow-visible" fill="none">
+          {
+            dots.map((d) =>
+              d.target ? (
+                <circle class="b2-dot b2-target" cx={d.x} cy={d.y} r="7" fill="#F87D0D" style="transform-box: fill-box; transform-origin: center"></circle>
+              ) : (
+                <circle class="b2-dot" cx={d.x} cy={d.y} r="3.5" fill="#ffffff" fill-opacity="0.22"></circle>
+              ),
+            )
+          }
+          <rect class="b2-scan" x="0" y="14" width="2" height="290" rx="1" fill="#F87D0D" opacity="0"></rect>
+          <line class="b2-link" x1={chosen.x} y1={chosen.y + 8} x2="260" y2="336" stroke="#F87D0D" stroke-width="2" stroke-linecap="round"></line>
+          <g class="b2-company">
+            <rect x="190" y="336" width="140" height="38" rx="19" fill="rgb(248 125 13 / 0.14)" stroke="#F87D0D" stroke-width="1.5"></rect>
+            <text x="260" y="360" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff" font-family="inherit">Target account</text>
+          </g>
+          {people.map((p) => <line class="b2-line" x1="260" y1="374" x2={p.x} y2="418" stroke="rgb(255 255 255 / 0.4)" stroke-width="1.5" stroke-linecap="round"></line>)}
+          {
+            people.map((p) => (
+              <g class="b2-person" style="transform-box: fill-box; transform-origin: center">
+                <circle cx={p.x} cy="436" r="15" fill="rgb(255 255 255 / 0.08)" stroke="rgb(255 255 255 / 0.55)" stroke-width="1.5"></circle>
+                <circle cx={p.x} cy="431" r="4.5" fill="rgb(255 255 255 / 0.8)"></circle>
+                <path d={`M${p.x - 8} 444 a8 6 0 0 1 16 0`} fill="rgb(255 255 255 / 0.8)"></path>
+                <text x={p.x} y="473" text-anchor="middle" font-size="12" font-weight="600" fill="rgb(255 255 255 / 0.75)" font-family="inherit">{p.t}</text>
+              </g>
+            ))
+          }
+        </svg>
+        <p class="absolute left-0 top-0 text-white">
+          <span class="block text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-white/60">Target accounts found</span>
+          <span class="mt-1 block text-[1.75rem] font-semibold leading-none"><span data-b2-count>{targets.length}</span><span class="text-white/50"> / {dots.length}</span></span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-b2b-hero]').forEach((host) => {
+    if (prefersReducedMotion()) return
+    onView(
+      host,
+      async () => {
+        const {animate, createTimeline, svg, utils, stagger} = await import('animejs')
+        const q = (s: string) => Array.from(host.querySelectorAll<SVGElement>(s))
+        const dots = q('.b2-dot')
+        const targets = q('.b2-target')
+        const others = dots.filter((d) => !d.classList.contains('b2-target'))
+        const link = svg.createDrawable(q('.b2-link') as any)
+        const lines = svg.createDrawable(q('.b2-line') as any)
+        const company = q('.b2-company')
+        const people = q('.b2-person')
+        const scan = q('.b2-scan')
+        const counter = host.querySelector<HTMLElement>('[data-b2-count]')!
+        const W = 520
+        const DUR = 2300
+        const state = {n: 0}
+
+        const tl = createTimeline({loop: true, loopDelay: 2400, defaults: {ease: 'inOutQuad'}})
+        tl.set(targets, {fill: '#ffffff', fillOpacity: 0.22, r: 3.5, scale: 1}, 0)
+        tl.set(others, {opacity: 1}, 0)
+        tl.set(link, {draw: '0 0'}, 0)
+        tl.set(lines, {draw: '0 0'}, 0)
+        tl.set(company, {opacity: 0}, 0)
+        tl.set(people, {opacity: 0, scale: 0}, 0)
+        tl.set(scan, {opacity: 0, translateX: 0}, 0)
+        tl.call(() => (counter.textContent = '0'), 0)
+
+        // 1. The scan crosses the field; target accounts light up as it passes, everyone else dims.
+        tl.add(scan, {opacity: [0, 1], duration: 200}, 300)
+        tl.add(scan, {translateX: [0, W], duration: DUR, ease: 'linear'}, 300)
+        tl.add(scan, {opacity: [1, 0], duration: 250}, 300 + DUR)
+        dots.forEach((d) => {
+          const at = 300 + (Number(d.getAttribute('cx')) / W) * DUR
+          if (d.classList.contains('b2-target')) tl.add(d, {fill: '#F87D0D', fillOpacity: [0.22, 1], r: [3.5, 7], duration: 350, ease: 'outBack'}, at)
+          else tl.add(d, {opacity: 0.35, duration: 300}, at)
+        })
+        tl.add(state, {n: [0, targets.length], duration: DUR, ease: 'linear', onUpdate: () => (counter.textContent = String(Math.round(state.n)))}, 300)
+
+        // 2. One account opens up into the people who actually decide.
+        const open = 300 + DUR + 500
+        tl.add(link, {draw: ['0 0', '0 1'], duration: 600}, open)
+        tl.add(company, {opacity: [0, 1], duration: 400}, open + 450)
+        tl.add(lines, {draw: ['0 0', '0 1'], duration: 600, delay: stagger(120)}, open + 800)
+        tl.add(people, {opacity: [0, 1], scale: [0, 1], duration: 500, ease: 'outBack', delay: stagger(140)}, open + 1100)
+        tl.add(host, {opacity: [1, 1], duration: 1}, open + 4200)
+      },
+      '0px',
+    )
+  })
+</script>

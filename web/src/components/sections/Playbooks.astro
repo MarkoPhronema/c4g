@@ -1,0 +1,43 @@
+---
+const {eyebrow, heading, intro, columns} = Astro.props
+const cols: any[] = (columns ?? []).filter((c: any) => c?.title)
+---
+
+{
+  cols.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="mx-auto max-w-3xl text-center" data-fade>
+          {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+          {heading && <h2 class="h2" data-fill>{heading}</h2>}
+          {intro && <p class="mx-auto mt-4 max-w-[62ch]">{intro}</p>}
+        </div>
+
+        {/* Two panels, one dark and one light, joined by a badge in the middle on desktop. */}
+        <div class="relative mt-12 grid gap-6 md:mt-16 lg:grid-cols-2 lg:gap-[1.875rem]" data-stagger>
+          {cols.map((col, i) => (
+            <article
+              class={`relative isolate flex flex-col overflow-hidden rounded-[1.25rem] p-8 md:p-12 ${i === 0 ? 'on-ink bg-ink text-white/75' : 'bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)]'}`}
+            >
+              {col.tag && (
+                <p
+                  class={`text-[clamp(3.25rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.03em] text-transparent ${i === 0 ? '[-webkit-text-stroke:1.5px_rgb(255_255_255/0.4)]' : '[-webkit-text-stroke:1.5px_rgb(248_125_13/0.8)]'}`}
+                  aria-hidden="true"
+                >
+                  {col.tag}
+                </p>
+              )}
+              <h3 class={`h3 mt-8 text-[1.5rem] ${i === 0 ? 'text-white' : ''}`}>{col.title}</h3>
+              {col.text && <p class={`mt-4 ${i === 0 ? 'text-white/75' : ''}`}>{col.text}</p>}
+            </article>
+          ))}
+          {cols.length === 2 && (
+            <span class="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-night bg-orange text-xl font-semibold text-ink lg:grid" aria-hidden="true">
+              &amp;
+            </span>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}

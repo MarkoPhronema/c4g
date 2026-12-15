@@ -1,0 +1,77 @@
+---
+import AiHero from './sections/AiHero.astro'
+import AuditForm from './sections/AuditForm.astro'
+import CardGrid from './sections/CardGrid.astro'
+import ComparisonTable from './sections/ComparisonTable.astro'
+import BuildPipeline from './sections/BuildPipeline.astro'
+import CrawlHero from './sections/CrawlHero.astro'
+import FacetExplosion from './sections/FacetExplosion.astro'
+import ForecastBars from './sections/ForecastBars.astro'
+import ShopHero from './sections/ShopHero.astro'
+import B2bHero from './sections/B2bHero.astro'
+import VolumeVsFit from './sections/VolumeVsFit.astro'
+import PipelineAttribution from './sections/PipelineAttribution.astro'
+import Cta from './sections/Cta.astro'
+import DevHero from './sections/DevHero.astro'
+import Faq from './sections/Faq.astro'
+import FeatureRows from './sections/FeatureRows.astro'
+import Hero from './sections/Hero.astro'
+import IssueRadar from './sections/IssueRadar.astro'
+import LayerStack from './sections/LayerStack.astro'
+import Marquee from './sections/Marquee.astro'
+import MetricBars from './sections/MetricBars.astro'
+import ContactHero from './sections/ContactHero.astro'
+import PlatformGrid from './sections/PlatformGrid.astro'
+import PlatformTabs from './sections/PlatformTabs.astro'
+import Playbooks from './sections/Playbooks.astro'
+import SizeLadder from './sections/SizeLadder.astro'
+import Steps from './sections/Steps.astro'
+import Testimonial from './sections/Testimonial.astro'
+import TextSection from './sections/TextSection.astro'
+import TrafficDrop from './sections/TrafficDrop.astro'
+import UrlTriage from './sections/UrlTriage.astro'
+import Versus from './sections/Versus.astro'
+
+const {sections} = Astro.props
+const components: Record<string, any> = {
+  hero: Hero,
+  marquee: Marquee,
+  cardGrid: CardGrid,
+  textSection: TextSection,
+  steps: Steps,
+  platformGrid: PlatformGrid,
+  contactHero: ContactHero,
+  playbooks: Playbooks,
+  comparisonTable: ComparisonTable,
+  testimonial: Testimonial,
+  cta: Cta,
+  faq: Faq,
+  auditForm: AuditForm,
+  aiHero: AiHero,
+  metricBars: MetricBars,
+  layerStack: LayerStack,
+  versus: Versus,
+  platformTabs: PlatformTabs,
+  featureRows: FeatureRows,
+  devHero: DevHero,
+  trafficDrop: TrafficDrop,
+  buildPipeline: BuildPipeline,
+  urlTriage: UrlTriage,
+  sizeLadder: SizeLadder,
+  crawlHero: CrawlHero,
+  issueRadar: IssueRadar,
+  shopHero: ShopHero,
+  facetExplosion: FacetExplosion,
+  forecastBars: ForecastBars,
+  b2bHero: B2bHero,
+  volumeVsFit: VolumeVsFit,
+  pipelineAttribution: PipelineAttribution,
+}
+---
+
+{
+  (sections ?? []).map((section: any) => {
+    const Component = components[section._type]
+    return Component ? <Component {...section} /> : null
+  })
+}

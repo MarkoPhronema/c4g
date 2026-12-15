@@ -1,0 +1,20 @@
+---
+// Soft signal-gradient light behind the hero. Purely decorative; drifts and fades on scroll.
+interface Props {
+  size?: 'large' | 'small'
+}
+const {size = 'large'} = Astro.props
+const h = size === 'large' ? 'h-[46rem] w-[46rem]' : 'h-[30rem] w-[30rem]'
+---
+
+<div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+  <div class="hero-light absolute -right-40 -top-56 md:-right-20">
+    <div class={`${h} rounded-full opacity-70`} style="background: radial-gradient(closest-side, rgb(63 99 242 / 0.55), transparent)"></div>
+    <div
+      class={`${h} -mt-[60%] ml-[-35%] rounded-full opacity-60`}
+      style="background: radial-gradient(closest-side, rgb(123 79 230 / 0.5), transparent)"
+    >
+    </div>
+  </div>
+  <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink"></div>
+</div>

@@ -1,0 +1,12 @@
+---
+import {sanityClient} from 'sanity:client'
+import Layout from '../layouts/Layout.astro'
+import PageContent from '../components/PageContent.astro'
+import {HOME_QUERY} from '../sanity/queries'
+
+const home = await sanityClient.fetch(HOME_QUERY)
+---
+
+<Layout title={home?.seo?.metaTitle} description={home?.seo?.metaDescription}>
+  <PageContent page={home} />
+</Layout>

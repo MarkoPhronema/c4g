@@ -1,0 +1,165 @@
+---
+import {sanityClient} from 'sanity:client'
+import {PortableText} from 'astro-portabletext'
+import Layout from '../../layouts/Layout.astro'
+import Button from '../../components/sections/Button.astro'
+import PostH2 from '../../components/blog/PostH2.astro'
+import PostH3 from '../../components/blog/PostH3.astro'
+import PostQuote from '../../components/blog/PostQuote.astro'
+import PostInlineCta from '../../components/blog/PostInlineCta.astro'
+import PostTable from '../../components/blog/PostTable.astro'
+import {POST_QUERY, POST_SLUGS_QUERY} from '../../sanity/queries'
+import {blockText, slugify} from '../../sanity/text'
+
+export async function getStaticPaths() {
+  const posts = await sanityClient.fetch(POST_SLUGS_QUERY)
+  return posts.map((post) => ({params: {slug: post.slug}}))
+}
+
+const {slug} = Astro.params
+const post = await sanityClient.fetch(POST_QUERY, {slug})
+
+const title = post?.heading || post?.title
+const body: any[] = post?.body ?? []
+const faq: {question: string; answer: string}[] = (post?.faq ?? []).filter((f: any) => f?.question && f?.answer)
+const toc = body.filter((b) => b?._type === 'block' && b.style === 'h2').map((b) => ({text: blockText(b), id: slugify(blockText(b))}))
+const lead = (post?.lead ?? '').split(/\n{2,}/).map((p: string) => p.trim()).filter(Boolean)
+
+// Reading time from everything a reader sees: intro, body and FAQ.
+const words =
+  [post?.lead ?? '', ...body.map((b) => (b?._type === 'block' ? blockText(b) : '')), ...faq.map((f) => `${f.question} ${f.answer}`)]
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length
+const minutes = Math.max(1, Math.round(words / 220))
+const date = post?.publishedAt ? new Date(post.publishedAt) : null
+const dateLabel = date?.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'})
+
+// Structured data: Article + FAQPage + BreadcrumbList. Absolute URLs need `site` in astro.config; without it, paths are used.
+const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path)
+const url = abs(`/blog/${slug}/`)
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description: post?.seo?.metaDescription,
+    datePublished: post?.publishedAt,
+    dateModified: post?._updatedAt,
+    mainEntityOfPage: url,
+    author: {'@type': 'Organization', name: 'Clicks4Grow'},
+    publisher: {'@type': 'Organization', name: 'Clicks4Grow'},
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {'@type': 'ListItem', position: 1, name: 'Home', item: abs('/')},
+      {'@type': 'ListItem', position: 2, name: 'Blog', item: abs('/blog/')},
+      {'@type': 'ListItem', position: 3, name: post?.title, item: url},
+    ],
+  },
+  ...(faq.length
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faq.map((f) => ({'@type': 'Question', name: f.question, acceptedAnswer: {'@type': 'Answer', text: f.answer}})),
+        },
+      ]
+    : []),
+]
+const components = {block: {h2: PostH2, h3: PostH3, blockquote: PostQuote}, type: {inlineCta: PostInlineCta, postTable: PostTable}}
+---
+
+<Layout title={post?.seo?.metaTitle || post?.title} description={post?.seo?.metaDescription}>
+  <article>
+    <header class="pb-10 pt-16 md:pb-14 md:pt-24">
+      <div class="wrap">
+        <nav aria-label="Breadcrumb" class="text-sm text-muted">
+          <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <li><a href="/" class="hover:text-orange">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/blog/" class="hover:text-orange">Blog</a></li>
+          </ol>
+        </nav>
+        <h1 class="display mt-6 max-w-[24ch] text-[clamp(2rem,4.2vw,3.5rem)]">{title}</h1>
+        <p class="mt-5 text-sm text-muted">
+          {dateLabel && <time datetime={post.publishedAt}>{dateLabel}</time>}
+          {dateLabel && <span aria-hidden="true"> · </span>}
+          {minutes} min read
+        </p>
+        {lead.length > 0 && (
+          <div class="mt-8 max-w-[44rem] space-y-4 text-[1.1875rem] leading-[1.65] text-fg/85">
+            {lead.map((p: string) => <p>{p}</p>)}
+          </div>
+        )}
+      </div>
+    </header>
+
+    <div class="wrap pb-16 md:pb-24">
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:gap-20">
+        <div>
+          {
+            body.length > 0 ? (
+              <div class="rich text-[1.0625rem] leading-[1.75] text-fg/85">
+                <PortableText value={body} components={components} />
+              </div>
+            ) : (
+              <p class="text-muted">This article is being written.</p>
+            )
+          }
+
+          {
+            faq.length > 0 && (
+              <section class="mt-14 border-t border-line pt-2">
+                <h2 id="frequently-asked-questions" class="mt-12 scroll-mt-28 text-[clamp(1.6rem,2.6vw,2.125rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-fg">Frequently Asked Questions</h2>
+                <div class="mt-6 space-y-8">
+                  {faq.map((f) => (
+                    <div>
+                      <h3 class="text-[1.3125rem] font-semibold leading-snug tracking-[-0.01em] text-fg">{f.question}</h3>
+                      <p class="mt-3 whitespace-pre-line text-[1.0625rem] leading-[1.75] text-fg/85">{f.answer}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+        </div>
+
+        {
+          toc.length > 0 && (
+            <aside class="hidden lg:block">
+              <nav aria-label="In this article" class="sticky top-28">
+                <p class="text-sm font-semibold uppercase tracking-[0.08em] text-fg">In this article</p>
+                <ol class="mt-4 space-y-3 border-l border-line-strong pl-4 text-[0.9375rem] leading-snug">
+                  {toc.map((t) => (
+                    <li><a href={`#${t.id}`} class="text-muted transition-colors hover:text-orange">{t.text}</a></li>
+                  ))}
+                  {faq.length > 0 && <li><a href="#frequently-asked-questions" class="text-muted transition-colors hover:text-orange">Frequently Asked Questions</a></li>}
+                </ol>
+              </nav>
+            </aside>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      post?.cta?.button?.href && post?.cta?.button?.label && (
+        <section class="pb-16 md:pb-24">
+          <div class="panel on-ink relative isolate overflow-hidden bg-ink px-6 py-14 text-center md:px-14 md:py-20">
+            <div class="grid-deco pointer-events-none absolute left-0 top-0 -z-10 h-56 w-72" aria-hidden="true"></div>
+            {post.cta.heading && <h2 class="mx-auto max-w-[24ch] text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-white">{post.cta.heading}</h2>}
+            {post.cta.text && <p class="mx-auto mt-5 max-w-[56ch] whitespace-pre-line text-white/75 md:text-[1.0625rem]">{post.cta.text}</p>}
+            <div class="mt-8"><Button link={post.cta.button} variant="primary" /></div>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="wrap pb-24 md:pb-32"><a href="/blog/" class="link">All articles</a></div>
+  </article>
+
+  {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+</Layout>

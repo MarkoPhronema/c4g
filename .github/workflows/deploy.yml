@@ -1,0 +1,63 @@
+name: Deploy site
+
+# Builds the Astro site (web/) and uploads web/dist to cPanel over FTPS.
+# Runs when:
+#   - code in web/ is pushed to main,
+#   - a page or post is published in Sanity (webhook -> repository_dispatch "sanity-publish"),
+#   - someone clicks "Run workflow" on the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy.yml'
+  repository_dispatch:
+    types: [sanity-publish]
+  workflow_dispatch:
+
+# One deploy at a time. A publish during a running deploy waits for it,
+# and several publishes in a row collapse into a single follow-up deploy.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Public values (same as web/.env, which is not in the repo).
+      PUBLIC_SANITY_PROJECT_ID: zu3q2oc2
+      PUBLIC_SANITY_DATASET: production
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          # Astro 7 needs Node 22 or newer.
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Build (reads published content from Sanity)
+        working-directory: web
+        run: npm run build
+
+      - name: Upload to cPanel
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./web/dist/
+          # "./" when the FTP account opens straight into public_html (recommended, see README).
+          # Use "public_html/" if you log in with the main cPanel account instead.
+          server-dir: ./

@@ -1,0 +1,23 @@
+---
+import {PortableText} from 'astro-portabletext'
+import Sections from './Sections.astro'
+import PageHeader from './sections/PageHeader.astro'
+
+// A Hero as the first section provides the H1; otherwise the page header does.
+const {page} = Astro.props
+const startsWithHero = ['hero', 'contactHero', 'aiHero', 'devHero', 'crawlHero', 'shopHero', 'b2bHero'].includes(page?.sections?.[0]?._type)
+---
+
+{!startsWithHero && <PageHeader heading={page?.heading || page?.title} />}
+<Sections sections={page?.sections} />
+{
+  page?.body && (
+    <section class="pb-24">
+      <div class="wrap">
+        <div class="rich max-w-[65ch] text-muted">
+          <PortableText value={page.body} />
+        </div>
+      </div>
+    </section>
+  )
+}

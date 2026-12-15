@@ -1,0 +1,52 @@
+---
+import {PortableText} from 'astro-portabletext'
+import Icon from '../Icon.astro'
+const {eyebrow, left, right, bridgeHeading, bridgeText} = Astro.props
+const sides = [left, right].filter((s: any) => s?.heading)
+---
+
+{
+  sides.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        {eyebrow && <p class="eyebrow mb-8" data-fade>{eyebrow}</p>}
+
+        {/* Two views of one practice, joined by a node in the middle. */}
+        <div class="relative grid gap-5 lg:grid-cols-2 lg:gap-0">
+          {sides.map((side: any, i: number) => (
+            <article
+              class={`relative rounded-[1.5rem] bg-surface p-8 shadow-[0_1px_2px_rgb(16_24_40/0.04)] md:p-12 ${i === 0 ? 'lg:rounded-r-none lg:border-r lg:border-line' : 'lg:rounded-l-none'}`}
+              data-fade
+            >
+              {side.tag && (
+                <p class="inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.08em] text-fg">
+                  <span class="rounded-full bg-orange px-3 py-1 text-ink">{side.tag}</span>
+                  {side.perspective && <span class="text-muted">{side.perspective}</span>}
+                </p>
+              )}
+              <h2 class="h2 mt-6 text-[clamp(1.6rem,2.4vw,2.25rem)]">{side.heading}</h2>
+              <div class="rich mt-5 space-y-4">
+                <PortableText value={side.body} />
+              </div>
+            </article>
+          ))}
+          {sides.length === 2 && (
+            <span class="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-night bg-ink text-orange lg:grid" aria-hidden="true">
+              <Icon name="handshake" class="h-6 w-6" />
+            </span>
+          )}
+        </div>
+
+        {bridgeHeading && (
+          <div class="on-ink relative isolate mt-5 overflow-hidden rounded-[1.5rem] bg-ink p-8 md:p-12" data-fade>
+            <div class="pointer-events-none absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full border-[2.5rem] border-orange/15" aria-hidden="true"></div>
+            <div class="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+              <h2 class="h2 text-[clamp(1.6rem,2.4vw,2.25rem)] text-white">{bridgeHeading}</h2>
+              {bridgeText && <p class="text-white/75 md:text-[1.0625rem]">{bridgeText}</p>}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

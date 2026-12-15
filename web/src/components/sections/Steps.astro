@@ -1,0 +1,98 @@
+---
+import Icon from '../Icon.astro'
+const {eyebrow, heading, intro, items, layout, animation} = Astro.props
+// 'path' (cards layout only): a line runs through the step numbers and a light travels along it.
+const anime = animation === 'path' ? 'path' : undefined
+const steps: any[] = (items ?? []).filter((s: any) => s?.title)
+const cols: Record<number, string> = {2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-2 lg:grid-cols-4'}
+const timeline = layout === 'timeline'
+// Four cards use the same near-full-width row as the text-card sections; the 'wide' layout asks for it explicitly.
+const wide = layout === 'wide' || (steps.length === 4 && !timeline)
+---
+
+{
+  steps.length > 0 && timeline && (
+    // Timeline: numbered vertical list on desktop (every step open), accordion on mobile. The line draws as you scroll.
+    <section class="section bg-soft-warm">
+      <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-20">
+        <div class="lg:sticky lg:top-32 lg:self-start" data-fade>
+          {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+          {heading && <h2 class="h2" data-fill>{heading}</h2>}
+          {intro && <p class="mt-5 max-w-[48ch]">{intro}</p>}
+        </div>
+        <ol class="relative" data-steps>
+          <span class="absolute bottom-6 left-[1.375rem] top-6 w-px bg-line-strong" aria-hidden="true"></span>
+          <span class="absolute bottom-6 left-[1.375rem] top-6 w-px bg-orange" data-steps-line aria-hidden="true"></span>
+          {steps.map((step, i) => (
+            <li class="group/step relative" data-step>
+              <span class="absolute left-0 top-4 z-10 grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-surface text-sm font-semibold text-fg transition-colors duration-300 group-data-[active]/step:border-orange group-data-[active]/step:bg-orange group-data-[active]/step:text-ink md:top-5">
+                {i + 1}
+              </span>
+              <details class="pl-16" data-timeline-item open>
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 md:cursor-default md:py-5 [&::-webkit-details-marker]:hidden">
+                  <h3 class="h3">{step.title}</h3>
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange text-ink transition-transform duration-300 group-open:rotate-45 md:hidden" aria-hidden="true">
+                    <Icon name="plus" class="h-4 w-4" strokeWidth={2.5} />
+                  </span>
+                </summary>
+                {step.description && <p class="max-w-[62ch] pb-6 md:pb-8">{step.description}</p>}
+              </details>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+{
+  steps.length > 0 && !timeline && (
+    <section class="section bg-soft-warm">
+      <div class="wrap">
+        <div class="mx-auto max-w-3xl text-center" data-fade>
+          {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+          {heading && <h2 class="h2" data-fill>{heading}</h2>}
+          {intro && <p class="mx-auto mt-4 max-w-[62ch]">{intro}</p>}
+        </div>
+        </div>
+        <div class={wide ? 'mx-auto mt-12 w-full max-w-[1800px] px-4 md:mt-16 md:px-6 lg:px-10' : steps.length <= 3 ? 'mx-auto mt-12 w-full max-w-[64rem] px-4 md:mt-16 md:px-6' : 'wrap-inner'}>
+        <ol class={`relative grid gap-4 md:gap-6 ${wide ? '' : 'lg:gap-[1.875rem]'} ${cols[steps.length] ?? 'md:grid-cols-2 lg:grid-cols-3'}`} data-anime={anime}>
+          {anime && (
+            <>
+              <span class="pointer-events-none absolute left-0 right-0 top-14 z-10 hidden h-px bg-line-strong lg:block" aria-hidden="true"></span>
+              <span class="pointer-events-none absolute left-0 right-0 top-14 z-10 hidden h-px origin-left bg-orange lg:block" data-anime-line aria-hidden="true"></span>
+              <span class="pointer-events-none absolute left-0 top-14 z-20 hidden h-3 w-3 -translate-y-1/2 rounded-full bg-orange shadow-[0_0_14px_3px_rgb(248_125_13/0.6)] lg:block" data-anime-dot aria-hidden="true"></span>
+            </>
+          )}
+          {steps.map((step, i) => (
+            <li class="relative flex flex-col rounded-[1.25rem] bg-surface p-8 lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:gap-y-0">
+              <span class="relative z-30 grid h-12 w-12 place-items-center rounded-full bg-orange text-lg font-semibold text-ink" data-anime-node>{i + 1}</span>
+              <h3 class="h3 mt-8">{step.title}</h3>
+              {step.description && <p class="mt-3">{step.description}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  // Timeline: all steps open on desktop (and not collapsible there); on mobile only the first starts open.
+  const mq = window.matchMedia('(min-width: 768px)')
+  const items = document.querySelectorAll<HTMLDetailsElement>('details[data-timeline-item]')
+  if (items.length) {
+    const sync = () => items.forEach((d, i) => (d.open = mq.matches || i === 0))
+    sync()
+    mq.addEventListener('change', sync)
+    items.forEach((d) =>
+      d.querySelector('summary')?.addEventListener('click', (e) => {
+        if (mq.matches) e.preventDefault()
+      }),
+    )
+  }
+</script>
+
+<script>
+  import {initAnimeEnhancements} from '../../scripts/anime-enhance'
+  initAnimeEnhancements()
+</script>

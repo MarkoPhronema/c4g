@@ -1,0 +1,105 @@
+---
+import Icon from '../Icon.astro'
+const {eyebrow, heading, intro, link, chartTitle, bars} = Astro.props
+const rows: {label: string; forecast: number; actual: number}[] = (bars ?? []).filter((b: any) => b?.label && b.forecast > 0 && b.actual >= 0)
+const max = Math.max(1, ...rows.flatMap((r) => [r.forecast, r.actual]))
+const sumF = rows.reduce((a, r) => a + r.forecast, 0)
+const sumA = rows.reduce((a, r) => a + r.actual, 0)
+const pct = sumF ? Math.round((sumA / sumF) * 100) : 0
+---
+
+<section class="section">
+  <div class="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,6.5fr)_minmax(0,5.5fr)] lg:gap-16">
+    <div data-fade class="lg:order-2">
+      {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+      {heading && <h3 class="h2" data-fill>{heading}</h3>}
+      {intro && <div class="mt-6 max-w-[56ch] space-y-4 whitespace-pre-line md:text-[1.0625rem]">{intro}</div>}
+      {
+        link?.href && link?.label && (
+          <p class="mt-8">
+            <a href={link.href} data-cta={link.label} class="inline-flex items-center gap-2 font-semibold text-fg underline decoration-orange decoration-2 underline-offset-[0.3em] transition-colors hover:text-orange">
+              {link.label}
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          </p>
+        )
+      }
+    </div>
+
+    {
+      rows.length > 0 && (
+        <figure class="panel on-ink relative isolate overflow-hidden bg-ink p-6 md:p-9 lg:order-1" data-forecast data-fade>
+          <div class="grid-deco pointer-events-none absolute right-0 top-0 -z-10 h-48 w-64" aria-hidden="true"></div>
+          <figcaption class="flex flex-wrap items-start justify-between gap-4">
+            <p class="text-sm font-semibold uppercase tracking-[0.08em] text-white/70">{chartTitle || 'Organic revenue by collection'}</p>
+            <p class="text-right">
+              <span class="block text-[2.75rem] font-semibold leading-none tracking-[-0.03em] text-white">
+                <span data-fc-total data-final={pct}>{pct}</span>
+                <span class="text-orange">%</span>
+              </span>
+              <span class="mt-1 block text-sm text-white/60">of forecast delivered</span>
+            </p>
+          </figcaption>
+
+          <ul class="mt-8 space-y-5">
+            {rows.map((r) => {
+              const miss = r.actual < r.forecast
+              return (
+                <li class="fc-row">
+                  <div class="flex items-baseline justify-between gap-3 text-sm">
+                    <span class="font-semibold text-white">{r.label}</span>
+                    <span class="text-white/60">
+                      <span class="text-white" data-fc-val data-final={r.actual}>${r.actual}</span>k <span class="text-white/45">/ ${r.forecast}k</span>
+                    </span>
+                  </div>
+                  <div class="relative mt-2 h-3.5 rounded-full bg-white/5">
+                    <span class="absolute inset-y-0 left-0 rounded-full border border-dashed border-white/35" style={`width:${(r.forecast / max) * 100}%`} aria-hidden="true"></span>
+                    <span class={`fc-bar absolute inset-y-0 left-0 rounded-full ${miss ? 'bg-white/70' : 'bg-orange'}`} data-w={(r.actual / max) * 100} style={`width:${(r.actual / max) * 100}%`}></span>
+                  </div>
+                  {miss && <p class="fc-gap mt-1.5 text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-orange">Gap explained in the monthly call</p>}
+                </li>
+              )
+            })}
+          </ul>
+          <ul class="mt-7 flex flex-wrap gap-x-7 gap-y-2 text-sm text-white/75">
+            <li class="inline-flex items-center gap-2"><span class="h-2.5 w-6 rounded-full border border-dashed border-white/40"></span>Forecast</li>
+            <li class="inline-flex items-center gap-2"><span class="h-2.5 w-6 rounded-full bg-orange"></span>Actual</li>
+          </ul>
+        </figure>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-forecast]').forEach((host) => {
+    if (prefersReducedMotion()) return
+    const bars = Array.from(host.querySelectorAll<HTMLElement>('.fc-bar'))
+    const gaps = Array.from(host.querySelectorAll<HTMLElement>('.fc-gap'))
+    const vals = Array.from(host.querySelectorAll<HTMLElement>('[data-fc-val]'))
+    const total = host.querySelector<HTMLElement>('[data-fc-total]')!
+    // Start collapsed; the end state is the markup itself.
+    bars.forEach((b) => (b.style.width = '0%'))
+    gaps.forEach((g) => (g.style.opacity = '0'))
+    vals.forEach((v) => (v.textContent = '$0'))
+    total.textContent = '0'
+    onView(host, async () => {
+      const {animate, createTimeline, stagger} = await import('animejs')
+      const tl = createTimeline({defaults: {ease: 'outExpo'}})
+      bars.forEach((b, i) => {
+        const at = 250 + i * 260
+        tl.add(b, {width: ['0%', `${b.dataset.w}%`], duration: 1400}, at)
+        const v = vals[i]
+        const target = Number(v.dataset.final)
+        const s = {n: 0}
+        tl.add(s, {n: target, duration: 1400, onUpdate: () => (v.textContent = '$' + Math.round(s.n))}, at)
+      })
+      const ts = {n: 0}
+      const finalPct = Number(total.dataset.final)
+      tl.add(ts, {n: finalPct, duration: 2200, ease: 'outQuad', onUpdate: () => (total.textContent = String(Math.round(ts.n)))}, 250)
+      tl.add(gaps, {opacity: [0, 1], translateY: [6, 0], duration: 500, ease: 'outQuad', delay: stagger(200)}, 250 + bars.length * 260 + 900)
+    })
+  })
+</script>

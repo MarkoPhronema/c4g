@@ -1,0 +1,45 @@
+---
+import Icon from '../Icon.astro'
+const {eyebrow, heading, items} = Astro.props
+const questions = (items ?? []).filter((item: any) => item?.question && item?.answer)
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: questions.map((item: any) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {'@type': 'Answer', text: item.answer},
+  })),
+}
+---
+
+{
+  questions.length > 0 && (
+    <section class="section">
+      <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div class="lg:sticky lg:top-32 lg:self-start" data-fade>
+          {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+          {heading && <h2 class="h2" data-fill>{heading}</h2>}
+          <a href="#audit-form" class="btn btn-primary mt-8">Ask us directly</a>
+        </div>
+        {/* <details> keeps every answer in the HTML even when closed, so search engines and AI see it. */}
+        <div class="space-y-4">
+          {questions.map((item: any, i: number) => (
+            <details class="group overflow-hidden rounded-[1.25rem] bg-surface" open={i === 0} data-accordion>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 transition-colors group-open:bg-ink md:px-8 md:py-6 [&::-webkit-details-marker]:hidden">
+                <h3 class="text-[1.0625rem] font-semibold leading-snug text-fg group-open:text-white md:text-lg">{item.question}</h3>
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange text-ink transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                  <Icon name="plus" class="h-4 w-4" strokeWidth={2.5} />
+                </span>
+              </summary>
+              <div data-accordion-body>
+                <p class="max-w-[62ch] whitespace-pre-line px-6 pb-6 pt-5 md:px-8">{item.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    </section>
+  )
+}

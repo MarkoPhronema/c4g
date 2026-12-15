@@ -1,0 +1,123 @@
+---
+import Icon from '../Icon.astro'
+import Logo from '../Logo.astro'
+import Button from './Button.astro'
+const {eyebrow, heading, intro, button, columns, rows, highlightColumn, animation} = Astro.props
+// 'checks': the ticks in the highlighted column are drawn row by row.
+const anime = animation === 'checks' ? 'checks' : undefined
+const cols: string[] = columns ?? []
+const list: any[] = rows ?? []
+const hl = typeof highlightColumn === 'number' ? highlightColumn - 1 : -1
+const last = list.length - 1
+---
+
+<section class="section relative isolate overflow-hidden bg-soft-warm">
+  <!-- Soft orange glow that drifts slower than the page. -->
+  <div class="pointer-events-none absolute -right-40 top-[18%] -z-10 aspect-square w-[30rem] rounded-full bg-orange/10 blur-3xl" data-parallax="0.35" aria-hidden="true"></div>
+  <div class="wrap">
+    <!-- Heading left, text right; both columns share one top edge. -->
+    {(eyebrow || heading || intro) && (
+      <div class="mb-12 grid gap-6 md:mb-16 lg:grid-cols-2 lg:items-start lg:gap-20">
+        <div data-fade>
+          {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+          {heading && <h2 class="h2" data-fill>{heading}</h2>}
+        </div>
+        {intro && (
+          <p class="text-[1.0625rem] leading-[1.7]" data-fade>{intro}</p>
+        )}
+      </div>
+    )}
+
+    <!-- A real <table> on desktop: search engines and AI models extract tables.
+         The highlighted column is a raised ink card that runs past the table edges. -->
+    <div class="hidden py-5 md:block" data-fade data-pop-group data-anime={anime}>
+      <table class="w-full border-separate border-spacing-0 rounded-[1.25rem] bg-surface text-left shadow-[0_24px_60px_-36px_rgb(16_24_40/0.35)]">
+        <thead>
+          <tr>
+            <th class="w-[26%] rounded-tl-[1.25rem] px-8 pb-6 pt-8 align-bottom text-sm font-semibold uppercase tracking-[0.08em] text-muted" scope="col">
+              What you compare
+            </th>
+            {cols.map((col, i) =>
+              i === hl ? (
+                <th scope="col" class="relative bg-ink px-8 pb-6 pt-8 align-bottom">
+                  <span class="absolute inset-x-0 -top-5 h-[1.3125rem] rounded-t-[1.25rem] bg-ink" aria-hidden="true" />
+                  <span class="flex items-center gap-2.5 text-lg font-semibold text-white">
+                    <Logo class="h-6 w-auto text-white" />
+                    {col}
+                  </span>
+                </th>
+              ) : (
+                <th scope="col" class={`px-8 pb-6 pt-8 align-bottom text-lg font-semibold text-fg ${i === cols.length - 1 ? 'rounded-tr-[1.25rem]' : ''}`}>
+                  {col}
+                </th>
+              ),
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((row, r) => (
+            <tr class="group/row">
+              <th scope="row" class={`border-t border-line px-8 py-5 font-semibold text-fg transition-colors duration-200 group-hover/row:bg-raised ${r === last ? 'rounded-bl-[1.25rem]' : ''}`}>
+                {row.label}
+              </th>
+              {cols.map((_, i) =>
+                i === hl ? (
+                  <td class="relative border-t border-white/10 bg-ink px-8 py-5 font-medium text-white">
+                    {r === last && <span class="absolute inset-x-0 -bottom-5 h-[1.3125rem] rounded-b-[1.25rem] bg-ink" aria-hidden="true" />}
+                    <span class="flex items-start gap-3">
+                      <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-orange text-ink" data-pop>
+                        <Icon name="check" class="h-3 w-3" strokeWidth={3} />
+                      </span>
+                      {row.cells?.[i]}
+                    </span>
+                  </td>
+                ) : (
+                  <td class={`border-t border-line px-8 py-5 transition-colors duration-200 group-hover/row:bg-raised ${r === last && i === cols.length - 1 ? 'rounded-br-[1.25rem]' : ''}`}>
+                    <span class="flex items-start gap-3">
+                      <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-line-strong" aria-hidden="true" />
+                      {row.cells?.[i]}
+                    </span>
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Below 768px: one card per column, highlighted first. -->
+    <div class="space-y-4 md:hidden">
+      {cols
+        .map((col, i) => ({col, i}))
+        .sort((a, b) => (a.i === hl ? -1 : b.i === hl ? 1 : 0))
+        .map(({col, i}) => (
+          <div class={`rounded-[1.25rem] p-6 ${i === hl ? 'on-ink bg-ink text-white/75' : 'bg-surface'}`}>
+            <p class={`flex items-center gap-2.5 text-lg font-semibold ${i === hl ? 'text-white' : 'text-fg'}`}>
+              {i === hl && <Logo class="h-6 w-auto text-white" />}
+              {col}
+            </p>
+            <dl class="mt-4 space-y-4">
+              {list.map((row) => (
+                <div class={`border-t pt-4 ${i === hl ? 'border-white/10' : 'border-line'}`}>
+                  <dt class={`text-sm ${i === hl ? 'text-white/60' : ''}`}>{row.label}</dt>
+                  <dd class={`mt-0.5 font-medium ${i === hl ? 'text-white' : 'text-fg'}`}>{row.cells?.[i]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+    </div>
+
+    {button?.label && (
+      <div class="mt-10 flex justify-center md:mt-12" data-fade>
+        <Button link={button} variant="primary" />
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  import {initAnimeEnhancements} from '../../scripts/anime-enhance'
+  initAnimeEnhancements()
+</script>

@@ -1,0 +1,6 @@
+---
+import {blockText, slugify} from '../../sanity/text'
+const {node} = Astro.props
+---
+
+<h2 id={slugify(blockText(node))} class="mt-14 scroll-mt-28 text-[clamp(1.6rem,2.6vw,2.125rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-fg"><slot /></h2>

@@ -1,0 +1,87 @@
+---
+const {eyebrow, heading, intro, stages} = Astro.props
+const items: any[] = (stages ?? []).filter((s: any) => s?.title).slice(0, 4)
+const nodeX = [150, 450, 750, 1050]
+const nodeY = [40, 80, 40, 80]
+---
+
+{
+  items.length > 0 && (
+    <section class="section bg-soft-warm" data-pipeline>
+      <div class="wrap">
+        <div class="mx-auto max-w-[48rem] text-center" data-fade>
+          {eyebrow && <p class="eyebrow mb-4 justify-center">{eyebrow}</p>}
+          {heading && <h2 class="h2" data-fill>{heading}</h2>}
+          {intro && <p class="mt-6 md:text-[1.0625rem]">{intro}</p>}
+        </div>
+
+        {/* Desktop: a route with four stops; a light travels along it and switches each stop on. */}
+        <svg viewBox="0 0 1200 120" class="mt-14 hidden h-auto w-full overflow-visible lg:block" fill="none" aria-hidden="true">
+          <path class="pl-base" d="M0 60 C60 60 90 40 150 40 S390 80 450 80 S690 40 750 40 S990 80 1050 80 S1170 60 1200 60" stroke="rgb(16 24 40 / 0.14)" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"></path>
+          <path class="pl-route" d="M0 60 C60 60 90 40 150 40 S390 80 450 80 S690 40 750 40 S990 80 1050 80 S1170 60 1200 60" stroke="#F87D0D" stroke-width="3" stroke-linecap="round"></path>
+          {nodeX.slice(0, items.length).map((x, i) => (
+            <g class="pl-node" data-x={x}>
+              <circle class="pl-halo" cx={x} cy={nodeY[i]} r="26" fill="#F87D0D" fill-opacity="0.14"></circle>
+              <circle class="pl-ring" cx={x} cy={nodeY[i]} r="17" fill="#fff" stroke="rgb(16 24 40 / 0.25)" stroke-width="2"></circle>
+              <text class="pl-num" x={x} y={nodeY[i] + 5} text-anchor="middle" font-size="15" font-weight="700" fill="#101828" font-family="inherit">{i + 1}</text>
+            </g>
+          ))}
+          <circle class="pl-runner" r="7" fill="#F87D0D" style="filter: drop-shadow(0 0 8px rgb(248 125 13 / 0.9))"></circle>
+        </svg>
+
+        <ol class={`mt-10 grid gap-5 lg:mt-6 ${items.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+          {items.map((s, i) => (
+            <li class="pl-card relative rounded-[20px] border border-line-strong bg-white p-6 pl-8 lg:pl-6" data-step={i}>
+              <span class="absolute left-0 top-6 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-orange text-sm font-semibold text-ink lg:hidden" aria-hidden="true">{i + 1}</span>
+              {s.tag && <p class="text-sm font-semibold uppercase tracking-[0.08em] text-orange">{s.tag}</p>}
+              <h3 class="h3 mt-2 text-[1.25rem]">{s.title}</h3>
+              {s.text && <p class="mt-3 text-[0.9375rem]">{s.text}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-pipeline]').forEach((host) => {
+    const cards = Array.from(host.querySelectorAll<HTMLElement>('.pl-card'))
+    const svgEl = host.querySelector<SVGSVGElement>('svg')
+    if (prefersReducedMotion()) return
+    onView(host, async () => {
+      const {animate, createTimeline, stagger, svg, utils} = await import('animejs')
+      const desktop = svgEl && getComputedStyle(svgEl).display !== 'none'
+
+      if (!desktop) {
+        animate(cards, {opacity: [0, 1], translateY: [24, 0], duration: 700, delay: stagger(140), ease: 'outQuad'})
+        return
+      }
+
+      const route = svgEl!.querySelector<SVGPathElement>('.pl-route')!
+      const runner = svgEl!.querySelector<SVGCircleElement>('.pl-runner')!
+      const nodes = Array.from(svgEl!.querySelectorAll<SVGGElement>('.pl-node'))
+      const motion = svg.createMotionPath(route)
+      const drawn = svg.createDrawable(route)
+      const total = 4200
+
+      utils.set(cards, {opacity: 0, translateY: 28})
+      utils.set(nodes.map((n) => n.querySelector('.pl-halo')!), {opacity: 0, scale: 0.4, transformOrigin: 'center', transformBox: 'fill-box'})
+
+      const tl = createTimeline({defaults: {ease: 'inOutSine'}})
+      tl.add(drawn, {draw: ['0 0', '0 1'], duration: total}, 0)
+        .add(runner, {...motion, duration: total}, 0)
+
+      // Each stop switches on when the light reaches its x position (the route runs left to right).
+      nodes.forEach((n, i) => {
+        const at = (Number(n.dataset.x) / 1200) * total
+        tl.add(n.querySelector('.pl-ring')!, {fill: ['#fff', '#F87D0D'], stroke: ['rgba(16,24,40,0.25)', '#F87D0D'], duration: 350, ease: 'outQuad'}, at - 120)
+        tl.add(n.querySelector('.pl-halo')!, {opacity: [0, 1], scale: [0.4, 1], duration: 600, ease: 'outBack'}, at - 120)
+        tl.add(cards[i], {opacity: [0, 1], translateY: [28, 0], duration: 700, ease: 'outQuad'}, at - 100)
+      })
+      tl.add(runner, {opacity: [1, 0], duration: 400}, total)
+    })
+  })
+</script>

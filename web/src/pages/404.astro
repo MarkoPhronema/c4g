@@ -1,0 +1,20 @@
+---
+// Built as dist/404.html; .htaccess serves it for every missing URL.
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="Page not found | Clicks4Grow" description="The page you are looking for does not exist or has moved.">
+  <section data-hero class="relative isolate overflow-hidden pb-24 pt-16 md:pb-32 md:pt-24">
+    <div class="wrap">
+      <p class="font-semibold text-orange">404</p>
+      <h1 class="display mt-4 max-w-[18ch]" data-split="load">This page doesn't exist</h1>
+      <p class="mt-6 max-w-[48ch] text-lg leading-relaxed">
+        The link may be old, or the page has moved. Start from the home page or tell us what you were looking for.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a class="btn btn-primary" href="/">Back to home</a>
+        <a class="btn btn-secondary" href="/contact/">Contact us</a>
+      </div>
+    </div>
+  </section>
+</Layout>

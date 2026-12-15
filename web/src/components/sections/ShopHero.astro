@@ -1,0 +1,130 @@
+---
+import Button from './Button.astro'
+const {eyebrow, heading, text, primaryCta, secondaryCta, note, stats} = Astro.props
+const trust: {value?: string; label?: string}[] = (stats ?? []).filter((s: any) => s?.value && s?.label)
+const QUERY = 'buy running shoes online'
+// 12 product cards (3 x 4). The ones in `wins` are the collections that rank, in the order they light up.
+const wins = [1, 3, 4, 8, 10]
+const earned = [9400, 12600, 8800, 11200, 6200] // illustrative revenue per ranked collection
+const total = earned.reduce((a, b) => a + b, 0)
+const cards = Array.from({length: 12}, (_, i) => ({i, x: (i % 3) * 185, y: 66 + Math.floor(i / 3) * 92, win: wins.indexOf(i)}))
+---
+
+<section data-hero>
+  <div class="on-ink relative isolate overflow-hidden bg-ink pb-16 pt-16 md:pb-24 md:pt-24">
+    <div class="grid-deco pointer-events-none absolute left-0 top-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="grid-deco grid-deco-br pointer-events-none absolute bottom-0 right-0 -z-10 h-64 w-80" aria-hidden="true"></div>
+    <div class="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10">
+      <div class="relative z-10">
+        {eyebrow && <p class="eyebrow mb-5 text-white" data-hero-fade>{eyebrow}</p>}
+        <h1 class="display max-w-[22ch] text-[clamp(2.1rem,3.7vw,3.4rem)] text-white" data-hero-fade>{heading}</h1>
+        {text && <p class="mt-6 max-w-[60ch] whitespace-pre-line text-white/75 md:text-[1.0625rem]" data-hero-fade>{text}</p>}
+        {
+          (primaryCta?.href || secondaryCta?.href) && (
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row" data-hero-fade>
+              <Button link={primaryCta} variant="primary" />
+              <Button link={secondaryCta} variant="secondary" />
+            </div>
+          )
+        }
+        {note && <p class="mt-5 text-sm text-white/60" data-hero-fade>{note}</p>}
+        {
+          trust.length > 0 && (
+            <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-white/10 pt-7" data-hero-fade>
+              {trust.map((s) => (
+                <div>
+                  <dt class="text-sm text-white/60">{s.label}</dt>
+                  <dd class="mt-1 text-[1.75rem] font-semibold leading-none text-white">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </div>
+
+      <!-- A catalog that ranks: a search is typed, five collections light up, carts fill, revenue ticks up. Final state is visible without JS. -->
+      <div class="relative mx-auto w-full max-w-[32rem] lg:max-w-none" data-shop-hero data-earned={earned.join(',')} data-query={QUERY} aria-hidden="true">
+        <div class="pointer-events-none absolute inset-[10%] -z-10 rounded-full bg-orange/20 blur-[80px]"></div>
+        <svg viewBox="0 0 520 480" class="block h-auto w-full overflow-visible" fill="none">
+          <rect x="0.75" y="0.75" width="518.5" height="42.5" rx="21.25" fill="rgb(255 255 255 / 0.05)" stroke="rgb(255 255 255 / 0.28)" stroke-width="1.5"></rect>
+          <circle cx="26" cy="21" r="6" stroke="rgb(255 255 255 / 0.7)" stroke-width="1.8"></circle>
+          <line x1="30.5" y1="25.5" x2="35" y2="30" stroke="rgb(255 255 255 / 0.7)" stroke-width="1.8" stroke-linecap="round"></line>
+          {
+            cards.map((c) => (
+              <g class={c.win >= 0 ? 'sh-card sh-win' : 'sh-card'} data-win={c.win} opacity={c.win >= 0 ? 1 : 0.5}>
+                <rect class="sh-rect" x={c.x + 0.75} y={c.y + 0.75} width="148.5" height="76.5" rx="12" fill="rgb(255 255 255 / 0.05)" stroke={c.win >= 0 ? '#F87D0D' : 'rgb(255 255 255 / 0.18)'} stroke-width="1.5"></rect>
+                <rect x={c.x + 12} y={c.y + 12} width="48" height="54" rx="8" fill="rgb(255 255 255 / 0.1)"></rect>
+                <rect x={c.x + 70} y={c.y + 18} width="44" height="7" rx="3.5" fill="rgb(255 255 255 / 0.25)"></rect>
+                <rect x={c.x + 70} y={c.y + 34} width="40" height="7" rx="3.5" fill="rgb(255 255 255 / 0.15)"></rect>
+                <rect x={c.x + 70} y={c.y + 54} width="26" height="8" rx="4" fill="rgb(255 255 255 / 0.3)"></rect>
+                {c.win >= 0 && (
+                  <>
+                    <g class="sh-badge" style="transform-box: fill-box; transform-origin: center">
+                      <circle cx={c.x + 138} cy={c.y + 14} r="10" fill="#F87D0D"></circle>
+                      <text x={c.x + 138} y={c.y + 18.2} text-anchor="middle" font-size="12" font-weight="700" fill="#101828" font-family="inherit">{c.win + 1}</text>
+                    </g>
+                    <g transform={`translate(${c.x + 112} ${c.y + 46}) scale(0.9)`} stroke="#F87D0D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path class="sh-cart" d="M2 3h2.5l2.2 10.5a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L19 7H5.2"></path>
+                      <circle class="sh-cart" cx="9" cy="19" r="1.4"></circle>
+                      <circle class="sh-cart" cx="17" cy="19" r="1.4"></circle>
+                    </g>
+                  </>
+                )}
+              </g>
+            ))
+          }
+        </svg>
+        <span class="absolute left-[10.5%] top-0 flex h-[9.1%] items-center text-[0.9375rem] font-medium text-white" data-sh-query data-full={QUERY}>{QUERY}</span>
+        <p class="absolute bottom-0 left-0 right-0 flex items-end justify-between border-t border-white/10 pt-3 text-white">
+          <span class="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-white/60">Organic revenue / month</span>
+          <span class="text-[1.75rem] font-semibold leading-none">$<span data-sh-count data-total={total}>{total.toLocaleString('en-US')}</span></span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {onView, prefersReducedMotion} from '../../scripts/anime-utils'
+
+  document.querySelectorAll<HTMLElement>('[data-shop-hero]').forEach((host) => {
+    if (prefersReducedMotion()) return
+    onView(
+      host,
+      async () => {
+        const {animate, createTimeline, svg, utils} = await import('animejs')
+        const cfg = {earned: (host.dataset.earned ?? '').split(',').map(Number), QUERY: host.dataset.query ?? ''}
+        const q = host.querySelector<HTMLElement>('[data-sh-query]')!
+        const counter = host.querySelector<HTMLElement>('[data-sh-count]')!
+        const wins = Array.from(host.querySelectorAll<SVGGElement>('.sh-win')).sort((a, b) => Number(a.dataset.win) - Number(b.dataset.win))
+        const rects = wins.map((w) => w.querySelector<SVGRectElement>('.sh-rect')!)
+        const badges = wins.map((w) => w.querySelector<SVGGElement>('.sh-badge')!)
+        const carts = wins.map((w) => svg.createDrawable(Array.from(w.querySelectorAll<SVGElement>('.sh-cart')) as any))
+        const fmt = (n: number) => Math.round(n).toLocaleString('en-US')
+        const run = {n: 0, c: 0}
+        const cum = cfg.earned.map((_, i) => cfg.earned.slice(0, i + 1).reduce((a, b) => a + b, 0))
+
+        const tl = createTimeline({loop: true, loopDelay: 2800, defaults: {ease: 'inOutQuad'}})
+        tl.set(rects, {stroke: 'rgba(255,255,255,0.18)'}, 0)
+        tl.set(badges, {opacity: 0, scale: 0}, 0)
+        tl.set(carts, {draw: '0 0'}, 0)
+        tl.call(() => {
+          q.textContent = ''
+          counter.textContent = '0'
+        }, 0)
+        // 1. the search is typed
+        tl.add(run, {n: [0, cfg.QUERY.length], duration: 1500, ease: 'linear', onUpdate: () => (q.textContent = cfg.QUERY.slice(0, Math.round(run.n)))}, 200)
+        // 2. collections rank one after another, carts draw, revenue climbs
+        wins.forEach((_, i) => {
+          const at = 2100 + i * 700
+          tl.add(rects[i], {stroke: ['rgba(255,255,255,0.18)', '#F87D0D'], duration: 350}, at)
+          tl.add(badges[i], {opacity: [0, 1], scale: [0, 1], duration: 450, ease: 'outBack'}, at + 120)
+          tl.add(carts[i], {draw: ['0 0', '0 1'], duration: 520}, at + 380)
+          tl.add(run, {c: [i ? cum[i - 1] : 0, cum[i]], duration: 650, ease: 'outQuad', onUpdate: () => (counter.textContent = fmt(run.c))}, at + 300)
+        })
+        tl.add(host, {opacity: [1, 1], duration: 1}, 2100 + wins.length * 700 + 2200)
+      },
+      '0px',
+    )
+  })
+</script>
